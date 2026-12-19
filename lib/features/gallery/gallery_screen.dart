@@ -9,6 +9,8 @@ import '../../core/app_providers.dart';
 import '../../shared/models/chart.dart';
 import '../../shared/models/metric.dart';
 import '../../shared/models/status.dart';
+import '../../shared/models/alerts.dart';
+import '../../shared/stores/alerts_store.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/routes.dart';
 
@@ -72,6 +74,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
           XButton(label: 'Open XYZ (empty: not found)', kind: XButtonKind.secondary, onPressed: () => _open('XYZ')),
           const SizedBox(height: 8),
           XButton(label: 'Open BOOM (error + retry)', kind: XButtonKind.secondary, onPressed: () => _open('BOOM')),
+
+          _section('Alerts (saved on this phone)'),
+          const _AlertsDev(),
 
           _section('States'),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -268,4 +273,46 @@ class _GalleryScreenState extends State<GalleryScreen> {
         title: title, status: s, metric: m, say: say, visual: visual,
         onTap: () => XBottomSheet.show(context, title: title, child: Text(say, style: XText.body)),
       );
+}
+
+/// Dev only: makes an alert "fire" so the History tab and the Home bell dot
+/// can be tested without a backend.
+class _AlertsDev extends StatelessWidget {
+  const _AlertsDev();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = context.watch<AlertsStore>();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(
+        '${store.activeCount} active · ${store.history.length} in History · ${store.unread} unread',
+        style: XText.label,
+      ),
+      const SizedBox(height: 12),
+      XButton(
+        label: 'Simulate a fired alert',
+        kind: XButtonKind.secondary,
+        onPressed: () => _fire(context, store),
+      ),
+      const SizedBox(height: 8),
+      XButton(
+        label: 'Clear all alerts',
+        kind: XButtonKind.ghost,
+        onPressed: store.clearAll,
+      ),
+    ]);
+  }
+
+  /// Fires the newest active alert; if there is none, makes a sample one first.
+  void _fire(BuildContext context, AlertsStore store) {
+    if (store.active.isEmpty) {
+      store.create(symbol: 'INFY', name: 'Infosys Ltd', type: AlertType.priceAbove, value: 1900);
+    }
+    final a = store.active.first;
+    store.fire(
+      a.id,
+      note: a.type == AlertType.redFlag ? 'Promoter holding fell this quarter.' : null,
+    );
+    XSnack.show(context, 'Fired: ${a.symbol}. Open the Alerts tab, then History.');
+  }
 }
