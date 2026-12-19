@@ -4,12 +4,15 @@ import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
 
-/// 5 rounded bars from a 0–1 list.
+/// 5 rounded bars from a 0–1 list. All bars use the status color; opacity
+/// rises from 40% (oldest) to 100% (latest).
 class SparkBars extends StatelessWidget {
   const SparkBars({super.key, required this.values, this.status = Status.good, this.height = 40});
   final List<double> values;
   final Status status;
   final double height;
+
+  double _alpha(int i) => values.length < 2 ? 1.0 : 0.4 + 0.6 * i / (values.length - 1);
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -24,7 +27,7 @@ class SparkBars extends StatelessWidget {
                   heightFactor: values[i].clamp(0.08, 1.0),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: i == values.length - 1 ? status.fg : XColors.surface3,
+                      color: status.fg.withValues(alpha: _alpha(i)),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

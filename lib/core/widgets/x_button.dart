@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
+import 'x_spinner.dart';
 
 enum XButtonKind { primary, secondary, ghost, danger }
 
@@ -25,16 +26,17 @@ class XButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, side) = switch (kind) {
-      XButtonKind.primary => (XColors.text, XColors.bg, BorderSide.none),
-      XButtonKind.secondary => (XColors.surface2, XColors.text, BorderSide.none),
-      XButtonKind.ghost => (Colors.transparent, XColors.textSecondary, const BorderSide(color: XColors.surface3)),
-      XButtonKind.danger => (XColors.badBg, XColors.bad, BorderSide.none),
-    };
+    final disabled = onPressed == null;
+    final (bg, fg, side) = disabled
+        ? (XColors.surface2, XColors.textFaint, BorderSide.none)
+        : switch (kind) {
+            XButtonKind.primary => (XColors.text, XColors.bg, BorderSide.none),
+            XButtonKind.secondary => (XColors.surface2, XColors.text, BorderSide.none),
+            XButtonKind.ghost => (Colors.transparent, XColors.textSecondary, const BorderSide(color: XColors.surface3)),
+            XButtonKind.danger => (XColors.badBg, XColors.bad, BorderSide.none),
+          };
     final enabled = onPressed != null && !loading;
-    return Opacity(
-      opacity: onPressed == null ? 0.5 : 1,
-      child: SizedBox(
+    return SizedBox(
         height: 52,
         width: expand ? double.infinity : null,
         child: TextButton(
@@ -48,10 +50,7 @@ class XButton extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: XRadius.buttonR, side: side),
           ),
           child: loading
-              ? SizedBox(
-                  width: 20, height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-                )
+              ? XSpinner(color: fg)
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -65,7 +64,6 @@ class XButton extends StatelessWidget {
                   ],
                 ),
         ),
-      ),
     );
   }
 }
@@ -78,19 +76,21 @@ class XIconButton extends StatelessWidget {
     required this.onPressed,
     required this.semanticLabel,
     this.color = XColors.text,
+    this.background = XColors.surface,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
   final Color color;
+  final Color background;
 
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: semanticLabel,
         child: Material(
-          color: XColors.surface,
+          color: background,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),

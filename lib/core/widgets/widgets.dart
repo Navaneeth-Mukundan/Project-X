@@ -10,3 +10,5 @@ export 'x_line_chart.dart';
 export 'x_scaffold.dart';
 export 'x_search_bar.dart';
 export 'health_card_tile.dart';
+export 'x_bottom_nav.dart';
+export 'x_spinner.dart';
