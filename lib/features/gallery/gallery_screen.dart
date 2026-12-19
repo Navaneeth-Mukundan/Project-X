@@ -9,7 +9,8 @@ import '../../core/app_providers.dart';
 import '../../shared/models/chart.dart';
 import '../../shared/models/metric.dart';
 import '../../shared/models/status.dart';
-import '../company/presentation/company_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/router/routes.dart';
 
 /// Step 1 deliverable: shows every UI-kit component with sample data.
 class GalleryScreen extends StatefulWidget {
@@ -34,8 +35,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     ),
   );
 
-  void _open(String symbol) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => CompanyScreen(symbol: symbol)));
+  void _open(String symbol) => context.push(Routes.company(symbol));
 
   Metric _m(String display, MetricUnit u, double v, {String? basis}) => Metric(
         value: v, unit: u, display: display, basis: basis, source: 'NSE', asOf: _asOf);
@@ -52,7 +52,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s16, XSpace.screenPad, XSpace.s32),
         children: [
-          const Text('Widget gallery', style: XText.h1),
+          Row(children: [
+            XIconButton(icon: LucideIcons.arrowLeft, semanticLabel: 'Back', onPressed: () => Navigator.of(context).maybePop()),
+            const SizedBox(width: 12),
+            const Expanded(child: Text('Widget gallery', style: XText.h1)),
+          ]),
           const SizedBox(height: 4),
           const Text('Every Project X component, on sample data.', style: XText.body),
           const SizedBox(height: XSpace.s16),
