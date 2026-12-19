@@ -1,0 +1,34 @@
+import 'package:flutter/widgets.dart';
+
+abstract final class XSpace {
+  static const s4 = 4.0;
+  static const s8 = 8.0;
+  static const s12 = 12.0;
+  static const s16 = 16.0;
+  static const s20 = 20.0;
+  static const s24 = 24.0;
+  static const s32 = 32.0;
+
+  static const screenPad = 16.0;
+  static const cardGap = 12.0;
+  static const minTouch = 44.0;
+}
+
+abstract final class XRadius {
+  static const card = 20.0;
+  static const sheet = 28.0;
+  static const button = 14.0;
+  static const pill = 12.0;
+  static const chip = 999.0;
+
+  static BorderRadius get cardR => BorderRadius.circular(card);
+  static BorderRadius get buttonR => BorderRadius.circular(button);
+  static BorderRadius get pillR => BorderRadius.circular(pill);
+  static const sheetR = BorderRadius.vertical(top: Radius.circular(sheet));
+}
+
+abstract final class XMotion {
+  static const press = Duration(milliseconds: 200);
+  static const sheet = Duration(milliseconds: 300);
+  static const curve = Curves.easeOut;
+}
