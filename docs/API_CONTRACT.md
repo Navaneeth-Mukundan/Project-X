@@ -145,6 +145,33 @@ Visual helpers (all 0–1, so the app never does finance math):
 - `peerMark`: where the sector average sits on the same bar
 - `streak`: did it pay a dividend each of the last 5 years
 
+### 13. Home: `GET /home`
+
+One call fills the Home tab. Full example: `docs/mock/home.json`.
+
+```json
+{
+  "user": { "firstName": "Sam", "unreadAlerts": 2 },
+  "indices": [
+    { "key": "nifty50", "name": "Nifty 50", "price": { Metric }, "changePct": { Metric } }
+  ],
+  "watchlist": [
+    { "symbol": "INFY", "name": "Infosys Ltd", "price": { Metric }, "changePct": { Metric },
+      "flags": 1, "whyMovedSay": "Q3 profit beat expectations." }
+  ],
+  "redFlags": [
+    { "symbol": "TSTM", "name": "Test Motors Ltd",
+      "flag": { "key": "debtRising", "title": "Debt rising fast", "status": "bad", "display": "Yes" } }
+  ],
+  "mostSearched": [ { "symbol": "ACME", "name": "Acme Software Ltd", "exchange": "NSE", "sector": "IT services", "changePct": { Metric } } ],
+  "meta": { "generatedAt": "…", "dataDelay": "15 min" }
+}
+```
+- `watchlist`: the user's stocks, already sorted by biggest move, at most 5. `whyMovedSay` is `null` on quiet days.
+- `redFlags`: only items with status `watch` or `bad`; empty list means the card is hidden.
+- `mostSearched`: top 10 from our own search data. Same shape as `/search` results, plus today's `changePct` for the Home chips.
+- Recently viewed and recent searches are local to the phone, not part of this response.
+
 ### 3. Chart: `GET /companies/INFY/chart?range=1Y`
 
 `range` = `1D` | `1W` | `1M` | `1Y` | `5Y`
