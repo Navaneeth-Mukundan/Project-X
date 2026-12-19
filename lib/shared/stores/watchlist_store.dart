@@ -2,8 +2,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../core/storage/prefs.dart';
 
-/// Starred symbols, kept on the phone. Step 4 grows this into the real
-/// watchlist (order, sync); for now it makes the star toggles consistent.
+/// The user's watchlist: starred symbols in their own order, kept on the
+/// phone. Home and the Watchlist tab both read this, so a star anywhere shows
+/// up everywhere. Step 7 syncs it with the backend.
 class WatchlistStore extends ChangeNotifier {
   WatchlistStore(this._prefs);
   final PrefsStore _prefs;
@@ -11,23 +12,64 @@ class WatchlistStore extends ChangeNotifier {
 
   final _symbols = <String>[];
   List<String> get symbols => List.unmodifiable(_symbols);
+  int get length => _symbols.length;
   bool contains(String symbol) => _symbols.contains(symbol.toUpperCase());
 
   Future<void> load() async {
     try {
       final s = await _prefs.read(_key);
-      if (s != null) _symbols..clear()..addAll((jsonDecode(s) as List).cast<String>());
-    } catch (_) {}
+      if (s != null) {
+        final saved = (jsonDecode(s) as List).cast<String>();
+        // Anything starred before load finished stays; saved order comes first.
+        final early = _symbols.where((e) => !saved.contains(e)).toList();
+        _symbols
+          ..clear()
+          ..addAll(saved)
+          ..addAll(early);
+      }
+    } catch (_) {/* corrupt prefs = start empty */}
     notifyListeners();
   }
 
   /// Returns true if the symbol is now starred.
   bool toggle(String symbol) {
     final s = symbol.toUpperCase();
-    final added = !_symbols.remove(s);
-    if (added) _symbols.add(s);
+    if (_symbols.remove(s)) {
+      _save();
+      return false;
+    }
+    _symbols.add(s);
+    _save();
+    return true;
+  }
+
+  /// Removes [symbol] and returns where it was (for Undo), or null if absent.
+  int? remove(String symbol) {
+    final i = _symbols.indexOf(symbol.toUpperCase());
+    if (i < 0) return null;
+    _symbols.removeAt(i);
+    _save();
+    return i;
+  }
+
+  /// Puts [symbol] back at [index] (Undo). No-op if already there.
+  void insertAt(String symbol, int index) {
+    final s = symbol.toUpperCase();
+    if (_symbols.contains(s)) return;
+    _symbols.insert(index.clamp(0, _symbols.length), s);
+    _save();
+  }
+
+  /// Moves one symbol; [newIndex] is its final position.
+  void move(int oldIndex, int newIndex) {
+    if (oldIndex < 0 || oldIndex >= _symbols.length) return;
+    final s = _symbols.removeAt(oldIndex);
+    _symbols.insert(newIndex.clamp(0, _symbols.length), s);
+    _save();
+  }
+
+  void _save() {
     _prefs.write(_key, jsonEncode(_symbols));
     notifyListeners();
-    return added;
   }
 }
