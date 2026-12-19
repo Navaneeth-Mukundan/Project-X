@@ -38,3 +38,18 @@ String formatPct(double v, {bool sign = true}) {
   if (!sign) return '$s%';
   return '${v < 0 ? '−' : '+'}$s%';
 }
+
+const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// "Sat, 19 Dec" in IST.
+String formatDateIst(DateTime t) {
+  final d = toIst(t);
+  return '${_days[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+}
+
+/// "Good morning" / "Good afternoon" / "Good evening" by IST hour.
+String greetingIst(DateTime t) {
+  final h = toIst(t).hour;
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
