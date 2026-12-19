@@ -10,8 +10,11 @@ import '../../../core/theme/typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/models/home.dart';
-import '../../../shared/models/status.dart';
+import '../../../shared/stores/alerts_store.dart';
 import '../../../shared/stores/recent_store.dart';
+import '../../../shared/stores/watchlist_store.dart';
+import '../../watchlist/data/watchlist_repository.dart';
+import '../../watchlist/presentation/watchlist_feed.dart';
 import '../data/home_repository.dart';
 import '../domain/home_placeholder.dart';
 import 'home_controller.dart';
@@ -23,7 +26,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (ctx) => HomeController(ctx.read<HomeRepository>())..load(),
+        create: (ctx) => HomeController(
+          ctx.read<HomeRepository>(),
+          WatchlistFeed(ctx.read<WatchlistRepository>(), ctx.read<WatchlistStore>()),
+        )..load(),
         child: const _HomeView(),
       );
 }
@@ -35,8 +41,13 @@ class _HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.watch<HomeController>();
     final fetched = c.data;
+    // One amber bar for either source; it shows the older of the two times.
+    final times = [
+      if (fetched != null && fetched.stale) fetched.fetchedAt,
+      ?c.feed.staleSince,
+    ]..sort();
     return XScaffold(
-      banner: fetched != null && fetched.stale ? StaleBanner(asOf: fetched.fetchedAt) : null,
+      banner: times.isNotEmpty ? StaleBanner(asOf: times.first) : null,
       body: _body(c),
     );
   }
@@ -48,7 +59,7 @@ class _HomeView extends StatelessWidget {
         color: XColors.info,
         backgroundColor: XColors.surface2,
         onRefresh: c.refresh,
-        child: _HomeContent(data: fetched.data),
+        child: _HomeContent(data: fetched.data, feed: c.feed),
       );
     }
     if (c.error != null) {
@@ -68,8 +79,11 @@ class _HomeView extends StatelessWidget {
 }
 
 class _HomeContent extends StatelessWidget {
-  const _HomeContent({required this.data, this.skeleton = false});
+  const _HomeContent({required this.data, this.feed, this.skeleton = false});
   final HomeData data;
+
+  /// The local watchlist's numbers. Null while the whole page is a skeleton.
+  final WatchlistFeed? feed;
   final bool skeleton;
 
   static const _gap = SizedBox(height: XSpace.s24);
@@ -77,11 +91,21 @@ class _HomeContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recent = context.watch<RecentStore>().viewed;
+    final unread = skeleton ? 0 : context.watch<AlertsStore>().unread;
+    final starred = skeleton ? 0 : context.watch<WatchlistStore>().length;
+    final f = feed;
+    // Skeleton rows while the starred stocks' numbers are on their way.
+    final watchLoading = skeleton || (f != null && f.loading);
+    final watch = watchLoading
+        ? homePlaceholder.watchlist.take(skeleton ? 3 : starred.clamp(1, 5)).toList()
+        : f!.biggestMoves();
+    final flagged = watchLoading ? const <FlaggedStock>[] : f!.flagged;
+    final watchEmpty = !skeleton && starred == 0;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 12, XSpace.screenPad, XSpace.s32),
       children: [
-        _Header(user: data.user),
+        _Header(user: data.user, unread: unread),
         const SizedBox(height: XSpace.s16),
         XSearchBar(onTap: skeleton ? null : () => context.push(Routes.search)),
         _gap,
@@ -91,11 +115,11 @@ class _HomeContent extends StatelessWidget {
         ],
         SectionHeader(
           title: 'Your stocks today',
-          actionLabel: data.watchlist.isEmpty ? null : 'See all',
+          actionLabel: watchEmpty ? null : 'See all',
           onAction: () => context.go(Routes.watchlist),
         ),
         const SizedBox(height: 4),
-        if (data.watchlist.isEmpty)
+        if (watchEmpty)
           XCard(
             child: Column(children: [
               const Text('Star a stock to see it here', style: XText.body),
@@ -107,24 +131,39 @@ class _HomeContent extends StatelessWidget {
               ),
             ]),
           )
+        else if (!watchLoading && watch.isEmpty)
+          const XCard(
+            child: Text("Couldn't load your stocks right now. Pull down to try again.", style: XText.body),
+          )
         else
-          XCard(
-            padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: 4),
-            child: Column(children: [
-              for (var i = 0; i < data.watchlist.take(5).length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: XColors.border),
-                _WatchRow(item: data.watchlist[i], enabled: !skeleton),
-              ],
-            ]),
+          XSkeleton(
+            loading: watchLoading && !skeleton,
+            child: XCard(
+              padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: 4),
+              child: Column(children: [
+                for (var i = 0; i < watch.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, color: XColors.border),
+                  StockRow(
+                    symbol: watch[i].symbol,
+                    name: watch[i].name,
+                    price: watch[i].price,
+                    changePct: watch[i].changePct.value,
+                    flags: watch[i].flags,
+                    whyMovedSay: watch[i].whyMovedSay,
+                    onTap: watchLoading ? null : () => context.push(Routes.company(watch[i].symbol)),
+                  ),
+                ],
+              ]),
+            ),
           ),
-        if (data.redFlags.isNotEmpty) ...[
+        if (flagged.isNotEmpty) ...[
           _gap,
           const SectionHeader(title: 'Red flags in your watchlist'),
           const SizedBox(height: 8),
           XCard(
             padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: 6),
             child: Column(children: [
-              for (final f in data.redFlags) _FlagRow(item: f, enabled: !skeleton),
+              for (final fl in flagged) _FlagRow(item: fl, enabled: !skeleton),
             ]),
           ),
         ],
@@ -153,8 +192,11 @@ class _HomeContent extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.user});
+  const _Header({required this.user, required this.unread});
   final HomeUser user;
+
+  /// Alerts that fired since History was last opened (local, from AlertsStore).
+  final int unread;
 
   @override
   Widget build(BuildContext context) {
@@ -171,10 +213,10 @@ class _Header extends StatelessWidget {
       Stack(clipBehavior: Clip.none, children: [
         XIconButton(
           icon: LucideIcons.bell,
-          semanticLabel: user.unreadAlerts > 0 ? 'Alerts, ${user.unreadAlerts} unread' : 'Alerts',
+          semanticLabel: unread > 0 ? 'Alerts, $unread unread' : 'Alerts',
           onPressed: () => context.go(Routes.alerts),
         ),
-        if (user.unreadAlerts > 0)
+        if (unread > 0)
           Positioned(
             right: 10,
             top: 10,
@@ -233,61 +275,6 @@ class _MarketStrip extends StatelessWidget {
       Text('Delayed $delay · NSE', style: XText.caption),
     ]);
   }
-}
-
-class _WatchRow extends StatelessWidget {
-  const _WatchRow({required this.item, required this.enabled});
-  final WatchItem item;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: enabled ? () => context.push(Routes.company(item.symbol)) : null,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(children: [
-              Expanded(
-                flex: 3,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(item.symbol, style: XText.bodyL.copyWith(fontWeight: FontWeight.w600)),
-                    if (item.flags > 0)
-                      StatusPill(status: item.flags > 1 ? Status.bad : Status.watch,
-                          text: '${item.flags} ${item.flags == 1 ? 'flag' : 'flags'}'),
-                  ]),
-                  const SizedBox(height: 2),
-                  // Line 2 is always the company name.
-                  Text(item.name, style: XText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  // Line 3 only when there is something to say about today.
-                  if (item.whyMovedSay != null && item.whyMovedSay!.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(item.whyMovedSay!,
-                          style: XText.label.copyWith(color: XColors.info),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              // Not flexible: hugs its content, flush right. Capped so large
-              // text shrinks the price instead of squeezing the left side.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.42),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: MetricText(item.price, style: XText.bodyL.copyWith(fontFamily: 'SpaceGrotesk')),
-                  ),
-                  PriceChange(pct: item.changePct.value),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-      );
 }
 
 class _FlagRow extends StatelessWidget {
