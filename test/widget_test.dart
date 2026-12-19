@@ -25,9 +25,9 @@ Widget _app(Widget home, {CacheStore? cache, MockSettings? settings}) => AppProv
     );
 
 /// The whole app (router + 4 tabs) on in-memory stores.
-Widget _router({String at = '/home', CacheStore? cache, MockSettings? settings}) => AppProviders(
+Widget _router({String at = '/home', CacheStore? cache, MockSettings? settings, PrefsStore? prefs}) => AppProviders(
       cache: cache ?? InMemoryCacheStore(),
-      prefs: InMemoryPrefs(),
+      prefs: prefs ?? InMemoryPrefs(),
       settings: settings,
       child: ProjectXApp(initialLocation: at),
     );
@@ -39,6 +39,9 @@ void _phone(WidgetTester t, {double scale = 1}) {
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearAllTestValues);
 }
+
+/// Prefs with these symbols already starred.
+PrefsStore _starred(List<String> symbols) => InMemoryPrefs()..write('watchlist_symbols', jsonEncode(symbols));
 
 /// Our screens have their own round back button (not the Material one).
 Future<void> _back(WidgetTester t) => t.tap(find.byIcon(LucideIcons.arrowLeft).last);
@@ -210,7 +213,10 @@ void main() {
 
       await t.tap(find.text('Watchlist'));
       await _settle(t);
-      expect(find.textContaining('Coming in step 4'), findsOneWidget);
+      expect(find.text('Star a stock to see it here'), findsOneWidget); // empty watchlist
+      await t.tap(find.text('Alerts'));
+      await _settle(t);
+      expect(find.text('0 of 20 alerts set'), findsOneWidget);
       await t.tap(find.text('Profile'));
       await _settle(t);
       expect(find.text('Open source licenses'), findsOneWidget);
@@ -241,7 +247,7 @@ void main() {
 
     testWidgets('home: tapping a stock opens the company on top of the tab bar', (t) async {
       _phone(t);
-      await t.pumpWidget(_router());
+      await t.pumpWidget(_router(prefs: _starred(['INFY'])));
       await _settle(t);
       await t.tap(find.text('INFY').first);
       await _settle(t);
@@ -254,16 +260,23 @@ void main() {
 
     testWidgets('home: "your stocks" rows = symbol, name, optional info-colored why line', (t) async {
       _phone(t);
-      await t.pumpWidget(_router());
+      await t.pumpWidget(_router(prefs: _starred(['INFY'])));
       await _settle(t);
       // INFY has a why-moved line: name AND why are both shown, why in info color.
       expect(find.text('Infosys Ltd'), findsOneWidget);
-      final why = t.widget<Text>(find.text('Q3 profit beat expectations.'));
+      final why = t.widget<Text>(find.textContaining('Q3 profit beat expectations'));
       expect(why.style!.color, XColors.info);
       expect(why.maxLines, 1);
       expect(why.overflow, TextOverflow.ellipsis);
-      // DEMP has none: name only, no third line.
+    });
+
+    testWidgets('stock row: no why-moved text means name only', (t) async {
+      _phone(t);
+      await t.pumpWidget(const MaterialApp(
+        home: Scaffold(body: StockRow(symbol: 'DEMP', name: 'Demo Pharma Ltd', price: null, changePct: null)),
+      ));
       expect(find.text('Demo Pharma Ltd'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Text && w.style?.color == XColors.info), findsNothing);
     });
 
     testWidgets('home: most-searched chips are compact and show % change', (t) async {
