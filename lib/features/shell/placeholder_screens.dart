@@ -31,20 +31,6 @@ class _Placeholder extends StatelessWidget {
       );
 }
 
-class WatchlistPlaceholder extends StatelessWidget {
-  const WatchlistPlaceholder({super.key});
-  @override
-  Widget build(BuildContext context) => const _Placeholder(
-      icon: LucideIcons.star, title: 'Watchlist', line: 'Your starred stocks will live here. Coming in step 4.');
-}
-
-class AlertsPlaceholder extends StatelessWidget {
-  const AlertsPlaceholder({super.key});
-  @override
-  Widget build(BuildContext context) => const _Placeholder(
-      icon: LucideIcons.bell, title: 'Alerts', line: 'Price and red-flag alerts will live here. Coming in step 4.');
-}
-
 class ProfilePlaceholder extends StatelessWidget {
   const ProfilePlaceholder({super.key});
   @override

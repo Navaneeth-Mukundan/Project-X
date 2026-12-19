@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../features/company/data/company_repository.dart';
 import '../features/home/data/home_repository.dart';
 import '../features/search/data/search_repository.dart';
+import '../features/watchlist/data/watchlist_repository.dart';
+import '../shared/stores/alerts_store.dart';
 import '../shared/stores/recent_store.dart';
 import '../shared/stores/watchlist_store.dart';
 import 'cache/cache_store.dart';
@@ -74,12 +76,18 @@ class AppProviders extends StatelessWidget {
           Provider<HomeRepository>(
             create: (ctx) => HomeRepository(ctx.read<CachedFetcher>()),
           ),
+          Provider<WatchlistRepository>(
+            create: (ctx) => WatchlistRepository(ctx.read<CompanyRepository>()),
+          ),
           Provider<PrefsStore>(create: (_) => prefs ?? HivePrefs()),
           ChangeNotifierProvider<RecentStore>(
             create: (ctx) => RecentStore(ctx.read<PrefsStore>())..load(),
           ),
           ChangeNotifierProvider<WatchlistStore>(
             create: (ctx) => WatchlistStore(ctx.read<PrefsStore>())..load(),
+          ),
+          ChangeNotifierProvider<AlertsStore>(
+            create: (ctx) => AlertsStore(ctx.read<PrefsStore>())..load(),
           ),
         ],
         child: child,
