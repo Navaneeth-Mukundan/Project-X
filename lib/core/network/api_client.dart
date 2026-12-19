@@ -11,7 +11,7 @@ abstract class ApiClient {
   Future<Map<String, dynamic>> getJson(String path, {Map<String, String>? query});
 }
 
-/// Serves `docs/mock/<SYMBOL>.json` for company calls and a synthetic series for
+/// Serves `docs/mock/*.json` (company, search, home) and a synthetic series for
 /// charts (the contract has no chart mock). Behaviour knobs let the app show
 /// every screen state during development.
 class MockApiClient implements ApiClient {
@@ -32,6 +32,9 @@ class MockApiClient implements ApiClient {
     await Future<void>.delayed(latency());
     if (networkDown()) throw const AppException(AppError.network);
 
+    if (path == '/home') return _asset('home');
+    if (path == '/search') return _search(query?['q'] ?? '');
+
     final chart = _chart.firstMatch(path);
     if (chart != null) return _chartFor(chart.group(1)!, query?['range'] ?? '1Y');
 
@@ -41,13 +44,54 @@ class MockApiClient implements ApiClient {
     throw const AppException(AppError.notFound);
   }
 
+  Future<Map<String, dynamic>> _asset(String name) async =>
+      jsonDecode(await rootBundle.loadString('docs/mock/$name.json')) as Map<String, dynamic>;
+
+  Future<List<Map<String, dynamic>>> _companies() async =>
+      ((await _asset('companies'))['companies'] as List).cast<Map<String, dynamic>>();
+
+  /// Symbol matches first, then name matches. Case-insensitive.
+  Future<Map<String, dynamic>> _search(String q) async {
+    final t = q.trim().toLowerCase();
+    if (t.isEmpty) return {'results': <Object>[]};
+    final all = await _companies();
+    bool sym(Map<String, dynamic> c) => (c['symbol'] as String).toLowerCase().startsWith(t);
+    bool name(Map<String, dynamic> c) =>
+        (c['name'] as String).toLowerCase().contains(t) || (c['symbol'] as String).toLowerCase().contains(t);
+    final hits = [...all.where(sym), ...all.where((c) => !sym(c) && name(c))];
+    return {
+      'results': [
+        for (final c in hits)
+          {'symbol': c['symbol'], 'name': c['name'], 'exchange': c['exchange'], 'sector': c['sector']},
+      ],
+    };
+  }
+
+  /// A company with its own mock file is served as-is. Any other company in
+  /// companies.json gets the INFY sample re-labelled, so every search result
+  /// opens a working (clearly fake) screen.
   Future<Map<String, dynamic>> _companyFor(String symbol) async {
     if (symbol == 'BOOM') throw const AppException(AppError.server, 'mock 500');
     try {
-      final raw = await rootBundle.loadString('docs/mock/$symbol.json');
-      return jsonDecode(raw) as Map<String, dynamic>;
+      return await _asset(symbol);
     } on FlutterError {
-      throw AppException(AppError.notFound, 'No company with symbol $symbol');
+      final match = (await _companies()).where((c) => c['symbol'] == symbol);
+      if (match.isEmpty) throw AppException(AppError.notFound, 'No company with symbol $symbol');
+      final c = match.first;
+      final j = await _asset('INFY');
+      j['symbol'] = c['symbol'];
+      j['name'] = c['name'];
+      j['sector'] = c['sector'];
+      j['capSize'] = c['capSize'];
+      j['whyMoved'] = {
+        ...(j['whyMoved'] as Map<String, dynamic>),
+        'say': 'Sample data: a made-up reason this stock moved today.',
+      };
+      j['about'] = {
+        ...(j['about'] as Map<String, dynamic>),
+        'say': 'A fake sample company for testing the app. Its numbers are made up.',
+      };
+      return j;
     }
   }
 
