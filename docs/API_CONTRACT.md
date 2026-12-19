@@ -168,6 +168,7 @@ One call fills the Home tab. Full example: `docs/mock/home.json`.
 }
 ```
 - `watchlist`: the user's stocks, already sorted by biggest move, at most 5. `whyMovedSay` is `null` on quiet days.
+  **Until step 7 the app does not read `watchlist` or `redFlags` from this call** (the mock `home.json` no longer has them). The watchlist is saved on the phone; Home builds both cards from it, using each stock's `/companies/{symbol}` data.
 - `redFlags`: only items with status `watch` or `bad`; empty list means the card is hidden.
 - `mostSearched`: top 10 from our own search data. Same shape as `/search` results, plus today's `changePct` for the Home chips.
 - Recently viewed and recent searches are local to the phone, not part of this response.
@@ -212,6 +213,8 @@ Line chart only in v1: just close prices (`c`). Candles come in v2 for Pro.
 `type` = `priceAbove` | `priceBelow` | `redFlag` | `results`
 
 Response includes `"id"`. The backend checks alerts every time prices refresh and sends a push (FCM).
+
+**Step 4 (local only):** alerts and the watchlist are saved on the phone (Hive) and nothing above is called yet. The app limits itself to 20 not-yet-fired alerts (on or off). A fired alert moves to History with `firedAt` (and an optional `firedNote`). Step 7 replaces the local store with these endpoints.
 The notification opens the exact company screen (deep link `projectx://company/INFY`).
 
 ### 10. Auth
