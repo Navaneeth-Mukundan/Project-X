@@ -9,10 +9,13 @@ import '../data/company_repository.dart';
 /// refresh fails the cached copy stays on screen, flagged stale. Only a cold
 /// failure, or a company that no longer exists, becomes an error.
 class CompanyController extends ChangeNotifier {
-  CompanyController(this._repo, this.symbol);
+  CompanyController(this._repo, this.symbol, {this.onLoaded});
 
   final CompanyRepository _repo;
   final String symbol;
+
+  /// Called each time company data arrives (used for "recently viewed").
+  final void Function(Company company)? onLoaded;
 
   Fetched<Company>? data;
   Object? error;
@@ -38,6 +41,7 @@ class CompanyController extends ChangeNotifier {
       if (_disposed) return;
       data = fresh;
       error = null;
+      onLoaded?.call(fresh.data);
     } on AppException catch (e) {
       if (_disposed) return;
       // Keep what we have; only a vanished company replaces it.

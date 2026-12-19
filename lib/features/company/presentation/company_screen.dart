@@ -10,6 +10,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/models/company.dart';
 import '../../../shared/models/status.dart';
+import '../../../shared/stores/recent_store.dart';
+import '../../../shared/stores/watchlist_store.dart';
 import '../data/company_repository.dart';
 import '../domain/company_placeholder.dart';
 import 'chart_section.dart';
@@ -31,7 +33,11 @@ class CompanyScreen extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (ctx) => CompanyController(ctx.read<CompanyRepository>(), sym)..load(),
+          create: (ctx) => CompanyController(
+            ctx.read<CompanyRepository>(),
+            sym,
+            onLoaded: (co) => ctx.read<RecentStore>().addViewed(ViewedStock(co.symbol, co.name, co.sector)),
+          )..load(),
         ),
         ChangeNotifierProvider(
           create: (ctx) => ChartController(ctx.read<CompanyRepository>(), sym)..load(),
@@ -51,14 +57,13 @@ class _CompanyView extends StatefulWidget {
 }
 
 class _CompanyViewState extends State<_CompanyView> {
-  bool _starred = false; // local only until the watchlist (step 4)
-
   String get _sym => widget.symbol;
 
   @override
   Widget build(BuildContext context) {
     final c = context.watch<CompanyController>();
     final fetched = c.data;
+    final starred = context.watch<WatchlistStore>().contains(_sym);
 
     return XScaffold(
       banner: fetched != null && fetched.stale ? StaleBanner(asOf: fetched.fetchedAt) : null,
@@ -66,7 +71,7 @@ class _CompanyViewState extends State<_CompanyView> {
         _TopBar(
           exchange: fetched?.data.exchange ?? 'NSE',
           symbol: _sym,
-          starred: _starred,
+          starred: starred,
           onBack: () => Navigator.of(context).maybePop(),
           onStar: _toggleStar,
           onBell: _openAlert,
@@ -108,8 +113,8 @@ class _CompanyViewState extends State<_CompanyView> {
 
   void _toggleStar() {
     HapticFeedback.selectionClick();
-    setState(() => _starred = !_starred);
-    XSnack.show(context, _starred ? 'Added $_sym to your watchlist' : 'Removed $_sym');
+    final added = context.read<WatchlistStore>().toggle(_sym);
+    XSnack.show(context, added ? 'Added $_sym to your watchlist' : 'Removed $_sym');
   }
 
   void _openAlert() {
@@ -152,9 +157,10 @@ class _TopBar extends StatelessWidget {
           XIconButton(icon: LucideIcons.bell, semanticLabel: 'Create alert', onPressed: onBell),
           const SizedBox(width: 8),
           XIconButton(
-            icon: starred ? LucideIcons.starOff : LucideIcons.star,
+            icon: LucideIcons.star,
             semanticLabel: starred ? 'Remove from watchlist' : 'Add to watchlist',
             color: starred ? XColors.watch : XColors.text,
+            background: starred ? XColors.watchBg : XColors.surface,
             onPressed: onStar,
           ),
           const SizedBox(width: 8),
