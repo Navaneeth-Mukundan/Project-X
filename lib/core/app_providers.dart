@@ -1,9 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import '../features/company/data/company_repository.dart';
+import '../features/home/data/home_repository.dart';
+import '../features/search/data/search_repository.dart';
+import '../shared/stores/recent_store.dart';
+import '../shared/stores/watchlist_store.dart';
 import 'cache/cache_store.dart';
 import 'cache/cached_fetcher.dart';
 import 'network/api_client.dart';
+import 'storage/prefs.dart';
 
 /// Dev switches for the mock API (shown in the gallery). Step 7 deletes this.
 class MockSettings extends ChangeNotifier {
@@ -28,13 +33,14 @@ class MockSettings extends ChangeNotifier {
 /// CachedFetcher → repositories. Screens get their own ChangeNotifier
 /// controllers and read these services from here.
 ///
-/// [cache] and [settings] exist so tests can inject an in-memory cache and
-/// pre-set mock switches.
+/// [cache], [prefs] and [settings] exist so tests can inject in-memory stores
+/// and pre-set mock switches.
 class AppProviders extends StatelessWidget {
-  const AppProviders({super.key, required this.child, this.cache, this.settings});
+  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings});
 
   final Widget child;
   final CacheStore? cache;
+  final PrefsStore? prefs;
   final MockSettings? settings;
 
   @override
@@ -61,6 +67,19 @@ class AppProviders extends StatelessWidget {
           ),
           Provider<CompanyRepository>(
             create: (ctx) => CompanyRepository(ctx.read<CachedFetcher>()),
+          ),
+          Provider<SearchRepository>(
+            create: (ctx) => SearchRepository(ctx.read<CachedFetcher>()),
+          ),
+          Provider<HomeRepository>(
+            create: (ctx) => HomeRepository(ctx.read<CachedFetcher>()),
+          ),
+          Provider<PrefsStore>(create: (_) => prefs ?? HivePrefs()),
+          ChangeNotifierProvider<RecentStore>(
+            create: (ctx) => RecentStore(ctx.read<PrefsStore>())..load(),
+          ),
+          ChangeNotifierProvider<WatchlistStore>(
+            create: (ctx) => WatchlistStore(ctx.read<PrefsStore>())..load(),
           ),
         ],
         child: child,

@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'app.dart';
 import 'core/app_providers.dart';
+import 'core/licenses.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+  registerFontLicenses();
   try {
     await Firebase.initializeApp();
   } catch (e) {
