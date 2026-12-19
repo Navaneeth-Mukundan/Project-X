@@ -1,0 +1,359 @@
+{
+  "_note": "SAMPLE DATA for the Home screen. Made up.",
+  "user": {
+    "firstName": "Sam",
+    "unreadAlerts": 2
+  },
+  "indices": [
+    {
+      "key": "nifty50",
+      "name": "Nifty 50",
+      "price": {
+        "value": 24350.1,
+        "unit": "count",
+        "display": "24,350.10",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": 0.62,
+        "unit": "pct",
+        "display": "+0.62%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "key": "sensex",
+      "name": "Sensex",
+      "price": {
+        "value": 80120.45,
+        "unit": "count",
+        "display": "80,120.45",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": 0.55,
+        "unit": "pct",
+        "display": "+0.55%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "key": "banknifty",
+      "name": "Bank Nifty",
+      "price": {
+        "value": 52310.8,
+        "unit": "count",
+        "display": "52,310.80",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": -0.31,
+        "unit": "pct",
+        "display": "−0.31%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    }
+  ],
+  "watchlist": [
+    {
+      "symbol": "INFY",
+      "name": "Infosys Ltd",
+      "price": {
+        "value": 1842.6,
+        "unit": "INR",
+        "display": "₹1,842.60",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": 1.24,
+        "unit": "pct",
+        "display": "+1.24%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "flags": 1,
+      "whyMovedSay": "Q3 profit beat expectations."
+    },
+    {
+      "symbol": "TSTM",
+      "name": "Test Motors Ltd",
+      "price": {
+        "value": 712.4,
+        "unit": "INR",
+        "display": "₹712.40",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": -2.1,
+        "unit": "pct",
+        "display": "−2.10%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "flags": 2,
+      "whyMovedSay": "Monthly sales came in lower than last year."
+    },
+    {
+      "symbol": "DEMP",
+      "name": "Demo Pharma Ltd",
+      "price": {
+        "value": 1290.0,
+        "unit": "INR",
+        "display": "₹1,290.00",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": 0.8,
+        "unit": "pct",
+        "display": "+0.80%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "flags": 0,
+      "whyMovedSay": null
+    },
+    {
+      "symbol": "BLUB",
+      "name": "Bluebird Bank Ltd",
+      "price": {
+        "value": 1630.25,
+        "unit": "INR",
+        "display": "₹1,630.25",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": -0.45,
+        "unit": "pct",
+        "display": "−0.45%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "flags": 0,
+      "whyMovedSay": null
+    },
+    {
+      "symbol": "EXMP",
+      "name": "Example Energy Ltd",
+      "price": {
+        "value": 298.9,
+        "unit": "INR",
+        "display": "₹298.90",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "changePct": {
+        "value": 0.12,
+        "unit": "pct",
+        "display": "+0.12%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      },
+      "flags": 1,
+      "whyMovedSay": null
+    }
+  ],
+  "redFlags": [
+    {
+      "symbol": "TSTM",
+      "name": "Test Motors Ltd",
+      "flag": {
+        "key": "debtRising",
+        "title": "Debt rising fast",
+        "status": "bad",
+        "display": "Yes"
+      }
+    },
+    {
+      "symbol": "INFY",
+      "name": "Infosys Ltd",
+      "flag": {
+        "key": "promoterHolding",
+        "title": "Promoter holding",
+        "status": "watch",
+        "display": "−0.4% this qtr"
+      }
+    },
+    {
+      "symbol": "EXMP",
+      "name": "Example Energy Ltd",
+      "flag": {
+        "key": "pledge",
+        "title": "Promoter shares pledged",
+        "status": "watch",
+        "display": "12%"
+      }
+    }
+  ],
+  "mostSearched": [
+    {
+      "symbol": "ACME",
+      "name": "Acme Software Ltd",
+      "exchange": "NSE",
+      "sector": "IT services",
+      "changePct": {
+        "value": 1.8,
+        "unit": "pct",
+        "display": "+1.80%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "INFY",
+      "name": "Infosys Ltd",
+      "exchange": "NSE",
+      "sector": "IT services",
+      "changePct": {
+        "value": 1.24,
+        "unit": "pct",
+        "display": "+1.24%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "TSTM",
+      "name": "Test Motors Ltd",
+      "exchange": "NSE",
+      "sector": "Auto",
+      "changePct": {
+        "value": -2.1,
+        "unit": "pct",
+        "display": "−2.10%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "BLUB",
+      "name": "Bluebird Bank Ltd",
+      "exchange": "NSE",
+      "sector": "Banking",
+      "changePct": {
+        "value": -0.45,
+        "unit": "pct",
+        "display": "−0.45%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "PLCH",
+      "name": "Placeholder Retail Ltd",
+      "exchange": "NSE",
+      "sector": "Retail",
+      "changePct": {
+        "value": 0.0,
+        "unit": "pct",
+        "display": "0.00%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "ZORG",
+      "name": "Zorg Industries Ltd",
+      "exchange": "NSE",
+      "sector": "Manufacturing",
+      "changePct": {
+        "value": 0.9,
+        "unit": "pct",
+        "display": "+0.90%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "EXMP",
+      "name": "Example Energy Ltd",
+      "exchange": "NSE",
+      "sector": "Energy",
+      "changePct": {
+        "value": 0.12,
+        "unit": "pct",
+        "display": "+0.12%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "DEMP",
+      "name": "Demo Pharma Ltd",
+      "exchange": "NSE",
+      "sector": "Pharma",
+      "changePct": {
+        "value": 0.8,
+        "unit": "pct",
+        "display": "+0.80%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "MOCK",
+      "name": "Mockingbird Foods Ltd",
+      "exchange": "NSE",
+      "sector": "FMCG",
+      "changePct": {
+        "value": -1.15,
+        "unit": "pct",
+        "display": "−1.15%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    },
+    {
+      "symbol": "SMPS",
+      "name": "Sample Steel Ltd",
+      "exchange": "NSE",
+      "sector": "Metals",
+      "changePct": {
+        "value": 2.35,
+        "unit": "pct",
+        "display": "+2.35%",
+        "basis": null,
+        "source": "NSE",
+        "asOf": "2026-12-19T10:15:00Z"
+      }
+    }
+  ],
+  "meta": {
+    "generatedAt": "2026-12-19T10:16:00Z",
+    "dataDelay": "15 min"
+  }
+}

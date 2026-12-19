@@ -1,0 +1,82 @@
+{
+  "_note": "SAMPLE DATA for search. Every company except INFY is obviously fake; INFY uses made-up numbers too. Not real figures.",
+  "companies": [
+    {
+      "symbol": "INFY",
+      "name": "Infosys Ltd",
+      "exchange": "NSE",
+      "sector": "IT services",
+      "capSize": "large"
+    },
+    {
+      "symbol": "ACME",
+      "name": "Acme Software Ltd",
+      "exchange": "NSE",
+      "sector": "IT services",
+      "capSize": "large"
+    },
+    {
+      "symbol": "ZORG",
+      "name": "Zorg Industries Ltd",
+      "exchange": "NSE",
+      "sector": "Manufacturing",
+      "capSize": "large"
+    },
+    {
+      "symbol": "BLUB",
+      "name": "Bluebird Bank Ltd",
+      "exchange": "NSE",
+      "sector": "Banking",
+      "capSize": "large"
+    },
+    {
+      "symbol": "SMPS",
+      "name": "Sample Steel Ltd",
+      "exchange": "NSE",
+      "sector": "Metals",
+      "capSize": "mid"
+    },
+    {
+      "symbol": "DEMP",
+      "name": "Demo Pharma Ltd",
+      "exchange": "NSE",
+      "sector": "Pharma",
+      "capSize": "mid"
+    },
+    {
+      "symbol": "TSTM",
+      "name": "Test Motors Ltd",
+      "exchange": "NSE",
+      "sector": "Auto",
+      "capSize": "large"
+    },
+    {
+      "symbol": "EXMP",
+      "name": "Example Energy Ltd",
+      "exchange": "NSE",
+      "sector": "Energy",
+      "capSize": "large"
+    },
+    {
+      "symbol": "MOCK",
+      "name": "Mockingbird Foods Ltd",
+      "exchange": "NSE",
+      "sector": "FMCG",
+      "capSize": "mid"
+    },
+    {
+      "symbol": "PLCH",
+      "name": "Placeholder Retail Ltd",
+      "exchange": "NSE",
+      "sector": "Retail",
+      "capSize": "small"
+    },
+    {
+      "symbol": "LORM",
+      "name": "Lorem Telecom Ltd",
+      "exchange": "NSE",
+      "sector": "Telecom",
+      "capSize": "mid"
+    }
+  ]
+}
