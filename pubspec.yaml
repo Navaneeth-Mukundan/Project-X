@@ -35,6 +35,14 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   firebase_core: ^5.1.0
+  fl_chart: ^1.3.2
+  skeletonizer: ^3.0.0
+  lucide_icons_flutter: ^4.0.5
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+  hive_ce: ^2.25.1
+  hive_ce_flutter: ^2.3.4
+  provider: ^6.1.6
 
 dev_dependencies:
   flutter_test:
@@ -46,6 +54,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  build_runner: ">=2.10.0 <2.11.0"
+  json_serializable: ^6.9.0
+  freezed: ^3.2.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -57,6 +68,23 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - docs/mock/
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+        - asset: assets/fonts/Inter.ttf
+          weight: 500
+        - asset: assets/fonts/Inter.ttf
+          weight: 600
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+        - asset: assets/fonts/SpaceGrotesk.ttf
+          weight: 600
 
   # To add assets to your application, add an assets section, like this:
   # assets:
