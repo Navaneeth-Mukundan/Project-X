@@ -12,6 +12,7 @@ import '../../../shared/models/company.dart';
 import '../../../shared/models/status.dart';
 import '../../../shared/stores/recent_store.dart';
 import '../../../shared/stores/watchlist_store.dart';
+import '../../alerts/presentation/create_alert_sheet.dart';
 import '../data/company_repository.dart';
 import '../domain/company_placeholder.dart';
 import 'chart_section.dart';
@@ -118,15 +119,7 @@ class _CompanyViewState extends State<_CompanyView> {
   }
 
   void _openAlert() {
-    HapticFeedback.selectionClick();
-    XBottomSheet.show(
-      context,
-      title: 'Alert for $_sym',
-      child: const Text(
-        'Price alerts arrive in a later step. Prices are delayed 15 min, so alerts can be up to 15 min late.',
-        style: XText.body,
-      ),
-    );
+    showCreateAlertSheet(context, symbol: _sym, name: context.read<CompanyController>().data?.data.name);
   }
 }
 
