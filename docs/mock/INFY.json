@@ -1,0 +1,73 @@
+{
+  "_note": "SAMPLE DATA for building the UI. Numbers are made up, not real Infosys figures.",
+  "symbol": "INFY",
+  "name": "Infosys Ltd",
+  "exchange": "NSE",
+  "sector": "IT services",
+  "capSize": "large",
+  "quote": {
+    "price": { "value": 1842.6, "unit": "INR", "display": "₹1,842.60", "basis": null, "source": "NSE", "asOf": "2026-12-19T10:15:00Z" },
+    "change": { "value": 22.55, "unit": "INR", "display": "+₹22.55", "basis": null, "source": "NSE", "asOf": "2026-12-19T10:15:00Z" },
+    "changePct": { "value": 1.24, "unit": "pct", "display": "+1.24%", "basis": null, "source": "NSE", "asOf": "2026-12-19T10:15:00Z" },
+    "delayMinutes": 15
+  },
+  "whyMoved": {
+    "say": "Q3 profit beat expectations, and the company raised its full-year revenue outlook.",
+    "source": "NSE filing",
+    "asOf": "2026-12-19T08:15:00Z",
+    "link": null
+  },
+  "health": [
+    {
+      "key": "profit",
+      "title": "Profit",
+      "status": "good",
+      "say": "Growing 5 years straight",
+      "metric": { "value": 26000, "unit": "INR_CR", "display": "₹26,000 Cr", "basis": "FY, consolidated", "source": "NSE filing", "asOf": "2026-10-17T00:00:00Z" },
+      "spark": [0.4, 0.55, 0.66, 0.82, 1.0]
+    },
+    {
+      "key": "debt",
+      "title": "Debt",
+      "status": "good",
+      "say": "Almost no debt",
+      "metric": { "value": 0.08, "unit": "x", "display": "0.08×", "basis": "Debt to equity, consolidated", "source": "NSE filing", "asOf": "2026-10-17T00:00:00Z" },
+      "gauge": 0.06
+    },
+    {
+      "key": "valuation",
+      "title": "Valuation (PE)",
+      "status": "watch",
+      "say": "Pricier than its peers",
+      "metric": { "value": 28.4, "unit": "x", "display": "28.4", "basis": "TTM, consolidated", "source": "NSE", "asOf": "2026-12-19T10:15:00Z" },
+      "gauge": 0.64,
+      "peerMark": 0.38
+    },
+    {
+      "key": "dividends",
+      "title": "Dividends",
+      "status": "good",
+      "say": "Paid every year",
+      "metric": { "value": 2.6, "unit": "pct", "display": "2.6%", "basis": "Yield, TTM", "source": "NSE", "asOf": "2026-12-19T10:15:00Z" },
+      "streak": [true, true, true, true, true]
+    }
+  ],
+  "redFlags": {
+    "summary": "1 to watch",
+    "items": [
+      { "key": "pledge", "title": "Promoter shares pledged", "status": "good", "display": "0%" },
+      { "key": "auditorChange", "title": "Auditor changed recently", "status": "good", "display": "No" },
+      { "key": "debtRising", "title": "Debt rising fast", "status": "good", "display": "No" },
+      { "key": "promoterHolding", "title": "Promoter holding", "status": "watch", "display": "−0.4% this qtr" }
+    ]
+  },
+  "about": {
+    "say": "Builds and runs software and tech systems for big companies, mostly in the US and Europe.",
+    "revenueSplit": [
+      { "label": "US", "pct": 60 },
+      { "label": "Europe", "pct": 26 },
+      { "label": "Rest", "pct": 14 }
+    ]
+  },
+  "meta": { "generatedAt": "2026-12-19T10:16:00Z", "dataDelay": "15 min" }
+}

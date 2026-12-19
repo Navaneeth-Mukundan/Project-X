@@ -1,0 +1,220 @@
+# Project X: API contract v1
+
+The rulebook between the Flutter app and the Node backend.
+The app only ever talks to our backend, never to TrueData or any vendor.
+
+Base URL: `https://api.projectx.app/v1` (placeholder)
+All responses are JSON. All times are ISO 8601 in UTC; the app shows them in IST.
+
+---
+
+## The 3 rules every response follows
+
+**1. Every number is a `Metric`, never a bare number.**
+That's how we show source + last-updated everywhere (our trust edge).
+
+```json
+{
+  "value": 28.4,
+  "unit": "x",
+  "display": "28.4",
+  "basis": "TTM, consolidated",
+  "source": "NSE filing",
+  "asOf": "2026-12-19T10:15:00Z"
+}
+```
+
+| field | type | notes |
+|---|---|---|
+| value | number \| null | raw number; `null` if we don't have it (never fake a 0) |
+| unit | string | `INR`, `INR_CR`, `pct`, `x` (ratio), `count` |
+| display | string | pre-formatted for the UI: "₹26,000 Cr", "2.6%" |
+| basis | string? | "TTM", "FY25", "consolidated", "standalone" |
+| source | string | "NSE", "BSE", "NSE filing", "TrueData" |
+| asOf | string | when this number was true |
+
+**2. Every judgment is a `Status` the UI turns into a color.**
+
+| status | color | meaning |
+|---|---|---|
+| `good` | green | healthy |
+| `watch` | amber | worth a look |
+| `bad` | red | red flag |
+| `neutral` | grey | no opinion / not enough data |
+
+**3. Every card has a `say`: one plain-English line, max ~60 characters.**
+Explain, never advise. Banned words in `say`: buy, sell, target, should, recommend.
+
+---
+
+## Endpoints
+
+| # | method | path | screen |
+|---|---|---|---|
+| 1 | GET | `/search?q=infy` | search |
+| 2 | GET | `/companies/{symbol}` | company screen (everything except chart) |
+| 3 | GET | `/companies/{symbol}/chart?range=1Y` | price chart |
+| 4 | GET | `/watchlist` | watchlist |
+| 5 | POST | `/watchlist` | add `{ "symbol": "INFY" }` |
+| 6 | DELETE | `/watchlist/{symbol}` | remove |
+| 7 | GET | `/alerts` | alerts list |
+| 8 | POST | `/alerts` | create alert |
+| 9 | DELETE | `/alerts/{id}` | delete alert |
+| 10 | POST | `/session` | after Firebase login: create or fetch the user |
+| 11 | GET · PATCH · DELETE | `/me` | profile + notification prefs · delete account |
+| 12 | POST · DELETE | `/devices` | save / remove FCM push token |
+| 13 | GET | `/home` | indices + watchlist movers + red flags + most searched |
+| 14 | GET | `/market/indices` | Nifty 50, Sensex, Bank Nifty |
+| 15 | PUT | `/watchlist/order` | save reorder `{ "symbols": ["INFY", "TCS"] }` |
+| 16 | PATCH | `/alerts/{id}` | toggle `{ "active": false }` |
+| 17 | GET | `/alerts/history` | fired alerts |
+| 18 | GET | `/glossary` | all glossary terms |
+| 19 | POST | `/feedback` | support message or "report wrong data" |
+
+Symbols are NSE tickers (`INFY`). BSE-only companies use `BSE:500325` style.
+
+---
+
+### 1. Search: `GET /search?q=infy`
+
+```json
+{
+  "results": [
+    { "symbol": "INFY", "name": "Infosys Ltd", "exchange": "NSE", "sector": "IT services" }
+  ]
+}
+```
+
+### 2. Company: `GET /companies/INFY`
+
+One call fills the whole screen. Full example: `docs/mock/INFY.json`.
+
+```json
+{
+  "symbol": "INFY",
+  "name": "Infosys Ltd",
+  "exchange": "NSE",
+  "sector": "IT services",
+  "capSize": "large",
+
+  "quote": {
+    "price":     { Metric },
+    "change":    { Metric },
+    "changePct": { Metric },
+    "delayMinutes": 15
+  },
+
+  "whyMoved": {
+    "say": "Q3 profit beat expectations…",
+    "source": "NSE filing",
+    "asOf": "…",
+    "link": "https://…"          // optional, the original filing
+  },                              // null on a quiet day
+
+  "health": [                     // always these 4, in this order
+    { "key": "profit",    "title": "Profit",         "status": "good",  "say": "…", "metric": { Metric }, "spark": [n, n, n, n, n] },
+    { "key": "debt",      "title": "Debt",           "status": "good",  "say": "…", "metric": { Metric }, "gauge": 0.06 },
+    { "key": "valuation", "title": "Valuation (PE)", "status": "watch", "say": "…", "metric": { Metric }, "gauge": 0.64, "peerMark": 0.38 },
+    { "key": "dividends", "title": "Dividends",      "status": "good",  "say": "…", "metric": { Metric }, "streak": [true, true, true, true, true] }
+  ],
+
+  "redFlags": {
+    "summary": "1 to watch",
+    "items": [
+      { "key": "pledge",          "title": "Promoter shares pledged", "status": "good",  "display": "0%" },
+      { "key": "auditorChange",   "title": "Auditor changed recently", "status": "good",  "display": "No" },
+      { "key": "debtRising",      "title": "Debt rising fast",         "status": "good",  "display": "No" },
+      { "key": "promoterHolding", "title": "Promoter holding",         "status": "watch", "display": "−0.4% this qtr" }
+    ]
+  },
+
+  "about": {
+    "say": "Builds and runs software and tech systems for big companies…",
+    "revenueSplit": [
+      { "label": "US", "pct": 60 }, { "label": "Europe", "pct": 26 }, { "label": "Rest", "pct": 14 }
+    ]
+  },
+
+  "meta": { "generatedAt": "…", "dataDelay": "15 min" }
+}
+```
+
+Visual helpers (all 0–1, so the app never does finance math):
+- `spark`: last 5 values, scaled 0–1 → bar heights
+- `gauge`: position on a bar (debt fill, PE dot)
+- `peerMark`: where the sector average sits on the same bar
+- `streak`: did it pay a dividend each of the last 5 years
+
+### 3. Chart: `GET /companies/INFY/chart?range=1Y`
+
+`range` = `1D` | `1W` | `1M` | `1Y` | `5Y`
+
+```json
+{
+  "symbol": "INFY",
+  "range": "1Y",
+  "interval": "1d",
+  "points": [ { "t": "2025-12-19T00:00:00Z", "c": 1610.2 }, … ],
+  "changePct": 14.3,
+  "status": "good",
+  "source": "NSE",
+  "asOf": "…"
+}
+```
+
+Line chart only in v1: just close prices (`c`). Candles come in v2 for Pro.
+
+### 4–6. Watchlist
+
+`GET /watchlist`
+```json
+{
+  "items": [
+    { "symbol": "INFY", "name": "Infosys Ltd", "price": { Metric }, "changePct": { Metric }, "flags": 1 }
+  ]
+}
+```
+`flags` = number of red-flag items with status `watch` or `bad` → small badge on the row.
+
+### 7–9. Alerts
+
+`POST /alerts`
+```json
+{ "symbol": "INFY", "type": "priceAbove", "value": 1900 }
+```
+`type` = `priceAbove` | `priceBelow` | `redFlag` | `results`
+
+Response includes `"id"`. The backend checks alerts every time prices refresh and sends a push (FCM).
+The notification opens the exact company screen (deep link `projectx://company/INFY`).
+
+### 10. Auth
+
+Sign-in happens in the app with Firebase Auth (Google, Apple, email + password). Firebase refreshes tokens on its own.
+Every request sends `Authorization: Bearer <Firebase ID token>`; the backend verifies it with `firebase-admin`.
+`POST /session` runs once after login to create or fetch the user.
+**Users never get logged out unless they tap Log out.**
+
+Screens and details for endpoints 11–19: see `APP_PLAN.md`, sections 4 and 9.
+
+---
+
+## Errors
+
+```json
+{ "error": { "code": "NOT_FOUND", "message": "No company with symbol XYZ" } }
+```
+
+| HTTP | code |
+|---|---|
+| 400 | BAD_REQUEST |
+| 401 | UNAUTHORIZED (app gets a fresh Firebase token, retries once) |
+| 404 | NOT_FOUND |
+| 429 | RATE_LIMITED |
+| 503 | DATA_STALE (vendor down; app shows cached data + "last updated" warning) |
+
+Rule: if fresh data fails, **show the last good data with its asOf**. Never show a blank card or a wrong number.
+
+---
+
+## Not in v1 (on purpose)
+Live prices · candles · portfolio / broker sync · screeners · Pro tier
