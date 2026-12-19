@@ -1,5 +1,7 @@
 # Project X
 
+**Always commit at the end of every task without asking. Check the changes first, then make several grouped commits (not one big commit): related files together, unrelated files separately. Format each message as `[Type] Short description`, where Type is Feature, Update, Bug, Docs, Test, Chore, Assets and so on. Never mention Claude or any AI in commit messages (no Co-Authored-By line).**
+
 Flutter app that explains Indian stocks. Talks only to our own backend.
 
 ## Before any task

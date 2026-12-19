@@ -91,7 +91,7 @@ Each feature folder has the same inside:
 feature/
   data/          # repository + api calls + cache
   domain/        # models only this feature uses
-  presentation/  # screens, widgets, providers (Riverpod notifiers)
+  presentation/  # screens, widgets, ChangeNotifier controllers
 ```
 
 ---
