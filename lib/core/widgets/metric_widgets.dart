@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../shared/models/metric.dart';
+import '../theme/colors.dart';
+import '../theme/typography.dart';
+import '../utils/formatters.dart';
+
+/// Renders a [Metric]'s display string with tabular figures. Null value → "—".
+class MetricText extends StatelessWidget {
+  const MetricText(this.metric, {super.key, this.style = XText.number, this.color});
+  final Metric metric;
+  final TextStyle style;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        // Default layout centers; numbers must stay left-aligned.
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.centerLeft,
+          children: [...previous, ?current],
+        ),
+        child: Text(
+          metric.value == null ? '—' : metric.display,
+          key: ValueKey(metric.display),
+          style: style.copyWith(color: color, fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+      );
+}
+
+/// "NSE · Updated 3:45 PM" in faint text. Tap → "How our data works".
+class SourceLine extends StatelessWidget {
+  const SourceLine({super.key, required this.source, required this.asOf, this.basis, this.onTap});
+  final String source;
+  final DateTime asOf;
+  final String? basis;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = [source, ?basis, 'Updated ${formatTimeIst(asOf)}'];
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Text(parts.join(' · '), style: XText.caption),
+    );
+  }
+}
+
+/// Amber "Last updated 2h ago" bar for stale (cached) data.
+class StaleBanner extends StatelessWidget {
+  const StaleBanner({super.key, required this.asOf});
+  final DateTime asOf;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        color: XColors.watchBg,
+        child: Row(children: [
+          const Icon(LucideIcons.clock, size: 16, color: XColors.watch),
+          const SizedBox(width: 8),
+          Text('Last updated ${timeAgo(asOf)}',
+              style: XText.label.copyWith(color: XColors.watch)),
+        ]),
+      );
+}
