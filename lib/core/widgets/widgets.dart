@@ -12,3 +12,6 @@ export 'x_search_bar.dart';
 export 'health_card_tile.dart';
 export 'x_bottom_nav.dart';
 export 'x_spinner.dart';
+export 'stock_row.dart';
+export 'x_segmented.dart';
+export 'x_text_field.dart';
