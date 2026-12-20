@@ -410,3 +410,18 @@ North-star metric: **% of users who open the app 4+ days a week** (the habit).
 | 5 | M1 Startup + M2 Onboarding + M3 Auth | Real Firebase login, never logged out |
 | 6 | M10 Profile + M11 Learn + M9 Push | Log out and delete account work end to end |
 | 7 | Swap mocks for the real backend | Only the `data/` folders change |
+
+---
+
+## 13. Code rules
+
+These are checked in review. Rule 3 has a test (`test/code_rules_test.dart`).
+
+1. **One API client, on dio.** `lib/core/network/api_client.dart` is the only file that imports dio. It exposes `get/post/put/patch/delete<T>(path, {query, body, parser, cancelToken})` and returns `T` or throws one `AppException` (with an `AppError`).
+   - Timeouts: connect 10 s, receive 15 s.
+   - Interceptors: attach the Firebase ID token; on 401 refresh the token once and retry, then log out; retry GETs up to 2 times with backoff on timeout and 5xx; log only in debug (never headers).
+   - Every status maps to an `AppError`: 2xx ok, 204 no content, 400 badRequest (server message), 401 unauthorized, 403 forbidden, 404 notFound, 408/timeout, 409 conflict, 422 validation (field errors), 429 rateLimited (respect `Retry-After`), 500/502/504 server, 503 maintenance (data stale), no internet offline, cancelled, bad JSON parse. It reads the `{error:{code,message}}` body.
+   - Search uses cancel tokens. Repositories call `ApiClient`; screens and controllers never see dio. `MockApiClient` implements the same interface. Tests: `test/core/dio_api_client_test.dart` (http_mock_adapter).
+2. **Reuse everything.** If code or UI appears twice, make it a shared widget or helper. Check `lib/core/widgets/` before writing a new widget.
+3. **Everything visual is global.** Colors, fonts, text styles, sizes, spacing, radii, icon sizes, durations and shadows live only in `lib/core/theme/`. No hex colors, raw font sizes or raw padding numbers in `lib/features/`. The scan test fails on `Color(0x`, `fontSize:`, `fontFamily:` and number-only `EdgeInsets`.
+4. **Realtime with Socket.IO.** One connection (`lib/core/realtime/socket_service.dart`): Firebase token in the handshake, auto reconnect with backoff, join/leave per-symbol rooms (`quote:INFY`), events `quote:update`, `alert:fired`, `flag:new` (see API_CONTRACT.md). Connected while the app is open, disconnected in the background. HTTP stays the source of truth. Controllers listen; screens never touch the socket. `MockSocketService` sends fake ticks every few seconds; tests pass `MockSocketService(tickEvery: null)`.

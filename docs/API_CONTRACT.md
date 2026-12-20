@@ -221,7 +221,12 @@ The notification opens the exact company screen (deep link `projectx://company/I
 
 Sign-in happens in the app with Firebase Auth (Google, Apple, email + password). Firebase refreshes tokens on its own.
 Every request sends `Authorization: Bearer <Firebase ID token>`; the backend verifies it with `firebase-admin`.
-`POST /session` runs once after login to create or fetch the user.
+`POST /session` runs once after login to create or fetch the user:
+
+```json
+{ "user": { "id": "u_123", "firstName": "Sam", "email": "sam@example.com", "method": "password", "createdAt": "2026-01-01T00:00:00Z" }, "isNewUser": true }
+```
+
 **Users never get logged out unless they tap Log out.**
 
 Screens and details for endpoints 11–19: see `APP_PLAN.md`, sections 4 and 9.
@@ -234,17 +239,62 @@ Screens and details for endpoints 11–19: see `APP_PLAN.md`, sections 4 and 9.
 { "error": { "code": "NOT_FOUND", "message": "No company with symbol XYZ" } }
 ```
 
-| HTTP | code |
-|---|---|
-| 400 | BAD_REQUEST |
-| 401 | UNAUTHORIZED (app gets a fresh Firebase token, retries once) |
-| 404 | NOT_FOUND |
-| 429 | RATE_LIMITED |
-| 503 | DATA_STALE (vendor down; app shows cached data + "last updated" warning) |
+| HTTP | code | What the app does |
+|---|---|---|
+| 204 | (no body) | success with nothing to parse |
+| 400 | BAD_REQUEST | shows the server `message` |
+| 401 | UNAUTHORIZED | gets a fresh Firebase token, retries once, then logs out |
+| 403 | FORBIDDEN | "You don't have access to this" |
+| 404 | NOT_FOUND | not-found state (never falls back to cache) |
+| 408 | TIMEOUT | same as a client timeout |
+| 409 | CONFLICT | e.g. alert already exists |
+| 422 | VALIDATION | `error.fields` = `{ "email": "Not a valid email" }`, shown under each field |
+| 429 | RATE_LIMITED | honours the `Retry-After` header (seconds) |
+| 500 / 502 / 504 | SERVER | "Something went wrong on our side" |
+| 503 | DATA_STALE / MAINTENANCE | vendor down or maintenance: cached data + "last updated" warning |
+
+Client-side errors (no HTTP status): `offline` (no internet), `timeout` (connect 10 s, receive 15 s), `cancelled` (e.g. an older search), `parse` (bad JSON or an unexpected shape).
+GETs are retried up to 2 times with backoff on timeout and 5xx; other verbs never are.
+
+Validation errors add `fields`:
+
+```json
+{ "error": { "code": "VALIDATION", "message": "Check the highlighted fields", "fields": { "value": "Must be above 0" } } }
+```
 
 Rule: if fresh data fails, **show the last good data with its asOf**. Never show a blank card or a wrong number.
 
 ---
 
+## Realtime (Socket.IO)
+
+HTTP stays the source of truth. The socket only pushes updates; a missed push is harmless because the next HTTP fetch has the same data.
+
+- **Server:** `socket.io` on the same Node app (add the Redis adapter when we run more than one instance).
+- **Connect:** `wss://<host>/` with the Firebase ID token in the handshake: `auth: { token }`. The server verifies it with `firebase-admin` and rejects with `connect_error` if it is bad. The app sends a fresh token on every reconnect attempt.
+- **Reconnect:** automatic, 1 s backoff up to 30 s. The app re-joins its rooms after each reconnect.
+- **App lifecycle:** connected while the app is open, disconnected in the background (pushes cover that case).
+
+**Client → server**
+
+| Event | Payload | Meaning |
+|---|---|---|
+| `join` | `"quote:INFY"` | start receiving prices for INFY |
+| `leave` | `"quote:INFY"` | stop |
+
+Rooms: `quote:<SYMBOL>` (public prices) and a private `user:<uid>` the server puts every connection into.
+
+**Server → client**
+
+| Event | Room | Payload |
+|---|---|---|
+| `quote:update` | `quote:<SYMBOL>` | `{ "symbol": "INFY", "quote": { "price": Metric, "change": Metric, "changePct": Metric, "delayMinutes": 15 } }` (same shape as `company.quote`) |
+| `alert:fired` | `user:<uid>` | `{ "id": "a_1", "symbol": "INFY", "firedAt": "...", "firedNote": "Crossed ₹1,900" }` |
+| `flag:new` | `user:<uid>` | `{ "symbol": "INFY", "flag": RedFlag }` for a stock in the user's watchlist |
+
+Every number is still a `Metric` with `source` and `asOf`. Prices stay delayed 15 minutes.
+
+---
+
 ## Not in v1 (on purpose)
-Live prices · candles · portfolio / broker sync · screeners · Pro tier
+Candles · portfolio / broker sync · screeners · Pro tier
