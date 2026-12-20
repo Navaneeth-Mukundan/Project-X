@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/cache/cached_fetcher.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../shared/models/search.dart';
 import '../../home/data/home_repository.dart';
@@ -30,6 +31,7 @@ class StockSearchController extends ChangeNotifier {
 
   Timer? _timer;
   int _token = 0;
+  ApiCancelToken? _inFlight;
   bool _disposed = false;
 
   /// "Most searched today" shown before typing. Comes with /home; silent if
@@ -54,6 +56,7 @@ class StockSearchController extends ChangeNotifier {
     _timer?.cancel();
     if (q.trim().length < minChars) {
       _token++; // drop anything in flight
+      _inFlight?.cancel('query cleared');
       phase = SearchPhase.idle;
       results = const [];
       stale = false;
@@ -67,11 +70,13 @@ class StockSearchController extends ChangeNotifier {
 
   Future<void> _run(String q) async {
     final token = ++_token;
+    _inFlight?.cancel('newer query'); // the older request no longer matters
+    final cancel = _inFlight = ApiCancelToken();
     phase = SearchPhase.loading;
     error = null;
     notifyListeners();
     try {
-      final Fetched<List<SearchResult>> r = await _search.search(q);
+      final Fetched<List<SearchResult>> r = await _search.search(q, cancelToken: cancel);
       if (_disposed || token != _token) return;
       results = r.data;
       stale = r.stale;
@@ -79,7 +84,7 @@ class StockSearchController extends ChangeNotifier {
       phase = r.data.isEmpty ? SearchPhase.empty : SearchPhase.results;
     } catch (e) {
       if (_disposed || token != _token) return;
-      error = e is AppException ? e : const AppException(AppError.unknown);
+      error = AppException.from(e);
       phase = SearchPhase.error;
     }
     notifyListeners();
@@ -89,6 +94,7 @@ class StockSearchController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _inFlight?.cancel('closed');
     super.dispose();
   }
 }

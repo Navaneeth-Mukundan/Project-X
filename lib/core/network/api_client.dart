@@ -1,137 +1,292 @@
-import 'dart:convert';
-import 'dart:math';
-import 'package:flutter/foundation.dart' show FlutterError;
-import 'package:flutter/services.dart' show rootBundle;
+import 'dart:async';
+import 'dart:io' show SocketException;
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'api_error.dart';
 
-/// The only thing repositories know about the network. Paths and shapes follow
-/// API_CONTRACT.md. Swap [MockApiClient] for a Dio-backed client in step 7;
-/// nothing above this interface changes.
-abstract class ApiClient {
-  Future<Map<String, dynamic>> getJson(String path, {Map<String, String>? query});
+// This is the only file in the app that imports dio. Everything else talks to
+// the [ApiClient] interface below and only ever sees [AppException].
+
+/// Turns the raw JSON of a response into [T]. Receives `null` for 204.
+typedef Parser<T> = T Function(Object? json);
+
+/// For responses that are a JSON object.
+Map<String, dynamic> asJsonMap(Object? json) {
+  if (json is Map<String, dynamic>) return json;
+  throw const FormatException('Expected a JSON object');
 }
 
-/// Serves `docs/mock/*.json` (company, search, home) and a synthetic series for
-/// charts (the contract has no chart mock). Behaviour knobs let the app show
-/// every screen state during development.
-class MockApiClient implements ApiClient {
-  MockApiClient({this.latency = _noLatency, this.networkDown = _never});
+/// For calls whose body we do not read (204, or fire and forget).
+void ignoreBody(Object? json) {}
 
-  /// Read on every request, so toggles apply immediately.
-  final Duration Function() latency;
-  final bool Function() networkDown;
+/// Lets a screen cancel a request it no longer needs (an older search).
+class ApiCancelToken {
+  final CancelToken _token = CancelToken();
+  bool get isCancelled => _token.isCancelled;
+  void cancel([String? reason]) {
+    if (!_token.isCancelled) _token.cancel(reason);
+  }
+}
 
-  static Duration _noLatency() => const Duration(milliseconds: 250);
-  static bool _never() => false;
+/// Supplies the Firebase ID token. Implemented by the auth service.
+abstract class TokenProvider {
+  /// The current ID token, or null when signed out.
+  /// [forceRefresh] asks Firebase for a new one (used after a 401).
+  Future<String?> idToken({bool forceRefresh = false});
+}
 
-  static final _company = RegExp(r'^/companies/([^/]+)$');
-  static final _chart = RegExp(r'^/companies/([^/]+)/chart$');
+/// What repositories know about the network. Paths and shapes follow
+/// API_CONTRACT.md. Each call returns [T] or throws one [AppException].
+abstract class ApiClient {
+  Future<T> get<T>(String path,
+      {Map<String, String>? query, required Parser<T> parser, ApiCancelToken? cancelToken});
+  Future<T> post<T>(String path,
+      {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken});
+  Future<T> put<T>(String path,
+      {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken});
+  Future<T> patch<T>(String path,
+      {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken});
+  Future<T> delete<T>(String path,
+      {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken});
+}
+
+/// The real client. Timeouts 10 s connect / 15 s receive. Attaches the
+/// Firebase token; on 401 refreshes it once and retries, then calls
+/// [onUnauthorized] (log out). Retries GETs twice with backoff on
+/// timeout / 5xx / short 429. Logs only in debug builds.
+class DioApiClient implements ApiClient {
+  DioApiClient({
+    required String baseUrl,
+    required TokenProvider tokens,
+    required void Function() onUnauthorized,
+    Dio? dio,
+    Duration Function(int attempt)? retryDelay,
+    bool? logging,
+  })  : _tokens = tokens,
+        _onUnauthorized = onUnauthorized,
+        _retryDelay = retryDelay ?? ((attempt) => Duration(milliseconds: 400 * (1 << attempt))),
+        _dio = dio ?? Dio() {
+    _dio.options
+      ..baseUrl = baseUrl
+      ..connectTimeout = connectTimeout
+      ..receiveTimeout = receiveTimeout
+      ..headers['Accept'] = 'application/json';
+    _dio.interceptors
+      ..add(_authInterceptor())
+      ..add(_retryInterceptor());
+    if (logging ?? kDebugMode) _dio.interceptors.add(_logInterceptor());
+  }
+
+  static const connectTimeout = Duration(seconds: 10);
+  static const receiveTimeout = Duration(seconds: 15);
+  static const maxGetRetries = 2;
+
+  /// A 429 whose Retry-After is longer than this is not waited out silently:
+  /// the error carries [AppException.retryAfter] for the UI instead.
+  static const maxAutoRetryAfter = Duration(seconds: 5);
+
+  final Dio _dio;
+  final TokenProvider _tokens;
+  final void Function() _onUnauthorized;
+  final Duration Function(int attempt) _retryDelay;
+
+  // ---- public API ---------------------------------------------------------
 
   @override
-  Future<Map<String, dynamic>> getJson(String path, {Map<String, String>? query}) async {
-    await Future<void>.delayed(latency());
-    if (networkDown()) throw const AppException(AppError.network);
+  Future<T> get<T>(String path,
+          {Map<String, String>? query, required Parser<T> parser, ApiCancelToken? cancelToken}) =>
+      _send('GET', path, query: query, parser: parser, cancelToken: cancelToken);
 
-    if (path == '/home') return _asset('home');
-    if (path == '/search') return _search(query?['q'] ?? '');
+  @override
+  Future<T> post<T>(String path,
+          {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken}) =>
+      _send('POST', path, query: query, body: body, parser: parser, cancelToken: cancelToken);
 
-    final chart = _chart.firstMatch(path);
-    if (chart != null) return _chartFor(chart.group(1)!, query?['range'] ?? '1Y');
+  @override
+  Future<T> put<T>(String path,
+          {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken}) =>
+      _send('PUT', path, query: query, body: body, parser: parser, cancelToken: cancelToken);
 
-    final co = _company.firstMatch(path);
-    if (co != null) return _companyFor(co.group(1)!.toUpperCase());
+  @override
+  Future<T> patch<T>(String path,
+          {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken}) =>
+      _send('PATCH', path, query: query, body: body, parser: parser, cancelToken: cancelToken);
 
-    throw const AppException(AppError.notFound);
-  }
+  @override
+  Future<T> delete<T>(String path,
+          {Map<String, String>? query, Object? body, required Parser<T> parser, ApiCancelToken? cancelToken}) =>
+      _send('DELETE', path, query: query, body: body, parser: parser, cancelToken: cancelToken);
 
-  Future<Map<String, dynamic>> _asset(String name) async =>
-      jsonDecode(await rootBundle.loadString('docs/mock/$name.json')) as Map<String, dynamic>;
-
-  Future<List<Map<String, dynamic>>> _companies() async =>
-      ((await _asset('companies'))['companies'] as List).cast<Map<String, dynamic>>();
-
-  /// Symbol matches first, then name matches. Case-insensitive.
-  Future<Map<String, dynamic>> _search(String q) async {
-    final t = q.trim().toLowerCase();
-    if (t.isEmpty) return {'results': <Object>[]};
-    final all = await _companies();
-    bool sym(Map<String, dynamic> c) => (c['symbol'] as String).toLowerCase().startsWith(t);
-    bool name(Map<String, dynamic> c) =>
-        (c['name'] as String).toLowerCase().contains(t) || (c['symbol'] as String).toLowerCase().contains(t);
-    final hits = [...all.where(sym), ...all.where((c) => !sym(c) && name(c))];
-    return {
-      'results': [
-        for (final c in hits)
-          {'symbol': c['symbol'], 'name': c['name'], 'exchange': c['exchange'], 'sector': c['sector']},
-      ],
-    };
-  }
-
-  /// A company with its own mock file is served as-is. Any other company in
-  /// companies.json gets the INFY sample re-labelled, so every search result
-  /// opens a working (clearly fake) screen.
-  Future<Map<String, dynamic>> _companyFor(String symbol) async {
-    if (symbol == 'BOOM') throw const AppException(AppError.server, 'mock 500');
+  Future<T> _send<T>(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+    required Parser<T> parser,
+    ApiCancelToken? cancelToken,
+  }) async {
+    final Response<Object?> res;
     try {
-      return await _asset(symbol);
-    } on FlutterError {
-      final match = (await _companies()).where((c) => c['symbol'] == symbol);
-      if (match.isEmpty) throw AppException(AppError.notFound, 'No company with symbol $symbol');
-      final c = match.first;
-      final j = await _asset('INFY');
-      j['symbol'] = c['symbol'];
-      j['name'] = c['name'];
-      j['sector'] = c['sector'];
-      j['capSize'] = c['capSize'];
-      j['whyMoved'] = {
-        ...(j['whyMoved'] as Map<String, dynamic>),
-        'say': 'Sample data: a made-up reason this stock moved today.',
-      };
-      j['about'] = {
-        ...(j['about'] as Map<String, dynamic>),
-        'say': 'A fake sample company for testing the app. Its numbers are made up.',
-      };
-      return j;
+      res = await _dio.request<Object?>(
+        path,
+        data: body,
+        queryParameters: query,
+        options: Options(method: method),
+        cancelToken: cancelToken?._token,
+      );
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    } catch (_) {
+      throw const AppException(AppError.unknown);
+    }
+    try {
+      // 204 (or an empty body) reaches the parser as null.
+      return parser(res.statusCode == 204 || _isEmpty(res.data) ? null : res.data);
+    } catch (_) {
+      throw AppException(AppError.parse, null, res.statusCode);
     }
   }
 
-  // Anchor matches the INFY mock quote's asOf so labels line up.
-  static final _now = DateTime.utc(2026, 12, 19, 10, 15);
-  static const _price = 1842.6;
+  static bool _isEmpty(Object? d) => d == null || (d is String && d.isEmpty);
 
-  Map<String, dynamic> _chartFor(String symbol, String range) {
-    final (n, step) = switch (range) {
-      '1D' => (75, const Duration(minutes: 5)),
-      '1W' => (35, const Duration(hours: 3)),
-      '1M' => (22, const Duration(days: 1)),
-      '5Y' => (260, const Duration(days: 7)),
-      _ => (250, const Duration(days: 1)),
-    };
-    final rnd = Random(Object.hash(symbol, range));
-    final vol = switch (range) { '1D' => 0.0008, '1W' => 0.003, '1M' => 0.008, '5Y' => 0.025, _ => 0.012 };
-    // Walk backwards from today's price so the series ends exactly on it.
-    final closes = <double>[_price];
-    for (var i = 1; i < n; i++) {
-      closes.add(closes.last * (1 - (rnd.nextDouble() - 0.46) * vol * 2));
-    }
-    final ordered = closes.reversed.toList();
-    final points = [
-      for (var i = 0; i < n; i++)
-        {
-          't': _now.subtract(step * (n - 1 - i)).toIso8601String(),
-          'c': double.parse(ordered[i].toStringAsFixed(2)),
+  // ---- interceptors -------------------------------------------------------
+
+  Interceptor _authInterceptor() => InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await _tokens.idToken();
+          if (token != null) options.headers['Authorization'] = 'Bearer $token';
+          handler.next(options);
         },
-    ];
-    final pct = (ordered.last - ordered.first) / ordered.first * 100;
-    return {
-      'symbol': symbol,
-      'range': range,
-      'interval': step.inDays >= 1 ? '${step.inDays}d' : '${step.inMinutes}m',
-      'points': points,
-      'changePct': double.parse(pct.toStringAsFixed(2)),
-      'status': pct > 0 ? 'good' : pct < 0 ? 'bad' : 'neutral',
-      'source': 'NSE',
-      'asOf': _now.toIso8601String(),
-    };
+        onError: (err, handler) async {
+          final req = err.requestOptions;
+          if (err.response?.statusCode != 401) return handler.next(err);
+          if (req.extra['refreshed'] == true) {
+            // Second 401 in a row: the session is really over.
+            _onUnauthorized();
+            return handler.next(err);
+          }
+          final fresh = await _tokens.idToken(forceRefresh: true);
+          if (fresh == null) {
+            _onUnauthorized();
+            return handler.next(err);
+          }
+          req.extra['refreshed'] = true;
+          req.headers['Authorization'] = 'Bearer $fresh';
+          try {
+            handler.resolve(await _dio.fetch<Object?>(req));
+          } on DioException catch (e) {
+            handler.next(e);
+          }
+        },
+      );
+
+  Interceptor _retryInterceptor() => InterceptorsWrapper(
+        onError: (err, handler) async {
+          final req = err.requestOptions;
+          final attempt = (req.extra['attempt'] as int?) ?? 0;
+          final wait = req.method == 'GET' && attempt < maxGetRetries ? _retryWait(err, attempt) : null;
+          if (wait == null) return handler.next(err);
+          await Future<void>.delayed(wait);
+          if (req.cancelToken?.isCancelled ?? false) return handler.next(err);
+          req.extra['attempt'] = attempt + 1;
+          try {
+            handler.resolve(await _dio.fetch<Object?>(req));
+          } on DioException catch (e) {
+            handler.next(e);
+          }
+        },
+      );
+
+  /// How long to wait before retrying, or null if this failure is not retried.
+  Duration? _retryWait(DioException err, int attempt) {
+    switch (err.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return _retryDelay(attempt);
+      case DioExceptionType.badResponse:
+        final status = err.response?.statusCode ?? 0;
+        if (status == 429) {
+          final after = _retryAfter(err.response);
+          return after != null && after <= maxAutoRetryAfter ? after : null;
+        }
+        return status >= 500 ? _retryDelay(attempt) : null;
+      default:
+        return null; // offline, cancelled, bad certificate: retrying will not help
+    }
   }
+
+  Interceptor _logInterceptor() => InterceptorsWrapper(
+        onRequest: (o, h) {
+          debugPrint('→ ${o.method} ${o.uri}'); // no headers: they hold the token
+          h.next(o);
+        },
+        onResponse: (r, h) {
+          debugPrint('← ${r.statusCode} ${r.requestOptions.method} ${r.requestOptions.uri}');
+          h.next(r);
+        },
+        onError: (e, h) {
+          debugPrint('✕ ${e.response?.statusCode ?? e.type.name} ${e.requestOptions.method} ${e.requestOptions.uri}');
+          h.next(e);
+        },
+      );
+}
+
+/// Maps every dio failure to one [AppException]. Public so it can be tested.
+AppException mapDioError(DioException e) {
+  switch (e.type) {
+    case DioExceptionType.connectionTimeout:
+    case DioExceptionType.sendTimeout:
+    case DioExceptionType.receiveTimeout:
+    case DioExceptionType.transformTimeout:
+      return const AppException(AppError.timeout);
+    case DioExceptionType.cancel:
+      return const AppException(AppError.cancelled);
+    case DioExceptionType.connectionError:
+      return const AppException(AppError.offline);
+    case DioExceptionType.badCertificate:
+      return const AppException(AppError.unknown);
+    case DioExceptionType.badResponse:
+      return _fromResponse(e.response!);
+    case DioExceptionType.unknown:
+      final inner = e.error;
+      if (inner is SocketException) return const AppException(AppError.offline);
+      if (inner is FormatException) return const AppException(AppError.parse);
+      return const AppException(AppError.unknown);
+  }
+}
+
+AppException _fromResponse(Response<Object?> res) {
+  final status = res.statusCode ?? 0;
+  String? code, message;
+  final fields = <String, String>{};
+  final body = res.data;
+  if (body is Map && body['error'] is Map) {
+    final err = body['error'] as Map;
+    code = err['code']?.toString();
+    message = err['message']?.toString();
+    final f = err['fields'];
+    if (f is Map) f.forEach((k, v) => fields[k.toString()] = v.toString());
+  }
+  final kind = switch (status) {
+    400 => AppError.badRequest,
+    401 => AppError.unauthorized,
+    403 => AppError.forbidden,
+    404 => AppError.notFound,
+    408 => AppError.timeout,
+    409 => AppError.conflict,
+    422 => AppError.validation,
+    429 => AppError.rateLimited,
+    503 => AppError.maintenance,
+    >= 500 => AppError.server,
+    _ => AppError.unknown,
+  };
+  return AppException(kind, message, status, code, fields, _retryAfter(res));
+}
+
+/// `Retry-After` in seconds (the HTTP-date form is not used by our backend).
+Duration? _retryAfter(Response<Object?>? res) {
+  final v = res?.headers.value('retry-after');
+  final secs = v == null ? null : int.tryParse(v.trim());
+  return secs == null ? null : Duration(seconds: secs);
 }

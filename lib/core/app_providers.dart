@@ -10,6 +10,7 @@ import '../shared/stores/watchlist_store.dart';
 import 'cache/cache_store.dart';
 import 'cache/cached_fetcher.dart';
 import 'network/api_client.dart';
+import 'network/mock_api_client.dart';
 import 'storage/prefs.dart';
 
 /// Dev switches for the mock API (shown in the gallery). Step 7 deletes this.

@@ -39,14 +39,17 @@ class CachedFetcher {
     T Function(Map<String, dynamic>) parse, {
     Map<String, String>? query,
     required Duration ttl,
+    ApiCancelToken? cancelToken,
   }) async {
     try {
-      final json = await _api.getJson(path, query: query);
+      final json = await _api.get<Map<String, dynamic>>(path,
+          query: query, parser: asJsonMap, cancelToken: cancelToken);
       final data = parse(json); // parse before caching: never save junk
       await _cache.write(key, json);
       return Fetched(data, DateTime.now().toUtc());
     } on AppException catch (e) {
-      if (e.error == AppError.notFound) rethrow;
+      // Not-found means it does not exist; cancelled means nobody wants it.
+      if (e.error == AppError.notFound || e.error == AppError.cancelled) rethrow;
       final c = await cached(key, parse, ttl: ttl);
       if (c != null) return c.asStale();
       rethrow;
