@@ -11,6 +11,8 @@ import 'cache/cache_store.dart';
 import 'cache/cached_fetcher.dart';
 import 'network/api_client.dart';
 import 'network/mock_api_client.dart';
+import 'realtime/socket_lifecycle.dart';
+import 'realtime/socket_service.dart';
 import 'storage/prefs.dart';
 
 /// Dev switches for the mock API (shown in the gallery). Step 7 deletes this.
@@ -39,12 +41,15 @@ class MockSettings extends ChangeNotifier {
 /// [cache], [prefs] and [settings] exist so tests can inject in-memory stores
 /// and pre-set mock switches.
 class AppProviders extends StatelessWidget {
-  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings});
+  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings, this.socket});
 
   final Widget child;
   final CacheStore? cache;
   final PrefsStore? prefs;
   final MockSettings? settings;
+
+  /// Tests pass a non-ticking [MockSocketService] so no timers stay pending.
+  final SocketService? socket;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -64,6 +69,10 @@ class AppProviders extends StatelessWidget {
                 networkDown: () => s.networkDown,
               );
             },
+          ),
+          Provider<SocketService>(
+            create: (_) => socket ?? MockSocketService(),
+            dispose: (_, s) => s.dispose(),
           ),
           Provider<CachedFetcher>(
             create: (ctx) => CachedFetcher(ctx.read<ApiClient>(), ctx.read<CacheStore>()),
@@ -91,6 +100,6 @@ class AppProviders extends StatelessWidget {
             create: (ctx) => AlertsStore(ctx.read<PrefsStore>())..load(),
           ),
         ],
-        child: child,
+        child: SocketLifecycle(child: child),
       );
 }
