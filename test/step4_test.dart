@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:project_x/app.dart';
 import 'package:project_x/core/app_providers.dart';
+import 'package:project_x/core/realtime/socket_service.dart';
 import 'package:project_x/core/cache/cache_store.dart';
 import 'package:project_x/core/cache/cached_fetcher.dart';
 import 'package:project_x/core/network/mock_api_client.dart';
@@ -26,6 +27,7 @@ Widget _router({String at = '/home', CacheStore? cache, MockSettings? settings, 
       cache: cache ?? InMemoryCacheStore(),
       prefs: prefs ?? InMemoryPrefs(),
       settings: settings,
+      socket: MockSocketService(tickEvery: null),
       child: ProjectXApp(initialLocation: at),
     );
 
