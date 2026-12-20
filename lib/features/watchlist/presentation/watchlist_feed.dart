@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../core/realtime/socket_service.dart';
 import '../../../shared/models/home.dart';
 import '../../../shared/stores/watchlist_store.dart';
 import '../data/watchlist_repository.dart';
@@ -7,9 +9,14 @@ import '../data/watchlist_repository.dart';
 /// screen each own one. Cached copies show first, then fresh ones replace
 /// them; a stock that cannot be loaded is marked [failed], never dropped.
 class WatchlistFeed extends ChangeNotifier {
-  WatchlistFeed(this._repo, this._store) {
+  WatchlistFeed(this._repo, this._store, {SocketService? socket}) : _socket = socket {
     _store.addListener(_onStore);
+    _sub = socket?.quotes.listen(_onTick);
   }
+
+  final SocketService? _socket;
+  StreamSubscription<QuoteUpdate>? _sub;
+  final Set<String> _joined = {};
 
   final WatchlistRepository _repo;
   final WatchlistStore _store;
@@ -64,10 +71,39 @@ class WatchlistFeed extends ChangeNotifier {
     return _load(symbols, force: true);
   }
 
+  /// Joins a room for each starred stock that has numbers, leaves the rest.
+  void _syncRooms() {
+    final socket = _socket;
+    if (socket == null) return;
+    for (final s in [..._joined]) {
+      if (!_store.contains(s)) {
+        socket.leave(s);
+        _joined.remove(s);
+      }
+    }
+    for (final s in symbols) {
+      final q = quotes[s];
+      if (q != null && _joined.add(s)) socket.join(s, lastPrice: q.item.price.value);
+    }
+  }
+
+  void _onTick(QuoteUpdate u) {
+    final q = quotes[u.symbol];
+    if (_disposed || q == null || !_store.contains(u.symbol)) return;
+    quotes[u.symbol] = WatchQuote(
+      item: q.item.copyWith(price: u.quote.price, changePct: u.quote.changePct),
+      flags: q.flags,
+      fetchedAt: q.fetchedAt,
+      stale: q.stale,
+    );
+    notifyListeners();
+  }
+
   void _onStore() {
     quotes.removeWhere((s, _) => !_store.contains(s));
     failed.removeWhere((s) => !_store.contains(s));
     final fresh = [for (final s in symbols) if (!quotes.containsKey(s) && !_pending.contains(s)) s];
+    _syncRooms();
     notifyListeners();
     if (fresh.isNotEmpty) _load(fresh);
   }
@@ -85,6 +121,7 @@ class WatchlistFeed extends ChangeNotifier {
           }).catchError((_) {}),
       ]);
       if (_disposed) return;
+      _syncRooms();
       notifyListeners();
     }
     await Future.wait([
@@ -99,12 +136,19 @@ class WatchlistFeed extends ChangeNotifier {
         }),
     ]);
     _pending.removeAll(todo);
-    if (!_disposed) notifyListeners();
+    if (!_disposed) {
+      _syncRooms();
+      notifyListeners();
+    }
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _sub?.cancel();
+    for (final s in _joined) {
+      _socket?.leave(s);
+    }
     _store.removeListener(_onStore);
     super.dispose();
   }

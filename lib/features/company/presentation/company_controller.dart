@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/cache/cached_fetcher.dart';
 import '../../../core/network/api_error.dart';
+import '../../../core/realtime/socket_service.dart';
 import '../../../shared/models/chart.dart';
 import '../../../shared/models/company.dart';
 import '../data/company_repository.dart';
@@ -9,9 +11,11 @@ import '../data/company_repository.dart';
 /// refresh fails the cached copy stays on screen, flagged stale. Only a cold
 /// failure, or a company that no longer exists, becomes an error.
 class CompanyController extends ChangeNotifier {
-  CompanyController(this._repo, this.symbol, {this.onLoaded});
+  CompanyController(this._repo, this.symbol, {this.onLoaded, SocketService? socket}) : _socket = socket;
 
   final CompanyRepository _repo;
+  final SocketService? _socket;
+  StreamSubscription<QuoteUpdate>? _sub;
   final String symbol;
 
   /// Called each time company data arrives (used for "recently viewed").
@@ -24,11 +28,26 @@ class CompanyController extends ChangeNotifier {
   bool get isLoading => data == null && error == null;
   bool get isNotFound => error is AppException && (error as AppException).error == AppError.notFound;
 
+  /// Starts live prices once there is a company on screen. HTTP stays the
+  /// truth: a push only replaces the quote, and a refresh replaces it back.
+  void _listen() {
+    final socket = _socket;
+    if (socket == null || _sub != null) return;
+    socket.join(symbol, lastPrice: data?.data.quote.price.value);
+    _sub = socket.quotes.where((u) => u.symbol == symbol).listen((u) {
+      final cur = data;
+      if (_disposed || cur == null) return;
+      data = Fetched(cur.data.copyWith(quote: u.quote), cur.fetchedAt, stale: cur.stale);
+      notifyListeners();
+    });
+  }
+
   Future<void> load() async {
     final cached = await _repo.cachedCompany(symbol);
     if (_disposed) return;
     if (cached != null) {
       data = cached;
+      _listen();
       notifyListeners();
     }
     await refresh();
@@ -41,6 +60,7 @@ class CompanyController extends ChangeNotifier {
       if (_disposed) return;
       data = fresh;
       error = null;
+      _listen();
       onLoaded?.call(fresh.data);
     } on AppException catch (e) {
       if (_disposed) return;
@@ -66,6 +86,10 @@ class CompanyController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_sub != null) {
+      _sub!.cancel();
+      _socket?.leave(symbol);
+    }
     super.dispose();
   }
 }

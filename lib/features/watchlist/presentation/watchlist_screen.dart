@@ -1,3 +1,4 @@
+import '../../../core/realtime/socket_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +23,7 @@ class WatchlistScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
         create: (ctx) {
           final store = ctx.read<WatchlistStore>();
-          return WatchlistController(WatchlistFeed(ctx.read<WatchlistRepository>(), store), store)..start();
+          return WatchlistController(WatchlistFeed(ctx.read<WatchlistRepository>(), store, socket: ctx.read<SocketService>()), store)..start();
         },
         child: const _WatchlistView(),
       );

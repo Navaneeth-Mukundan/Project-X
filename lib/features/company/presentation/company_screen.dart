@@ -1,3 +1,4 @@
+import '../../../core/realtime/socket_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +37,7 @@ class CompanyScreen extends StatelessWidget {
           create: (ctx) => CompanyController(
             ctx.read<CompanyRepository>(),
             sym,
+            socket: ctx.read<SocketService>(),
             onLoaded: (co) => ctx.read<RecentStore>().addViewed(ViewedStock(co.symbol, co.name, co.sector)),
           )..load(),
         ),
