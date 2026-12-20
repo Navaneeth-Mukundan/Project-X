@@ -7,7 +7,7 @@ const loggedOutRoutes = {Routes.onboarding, Routes.login, Routes.signup, Routes.
 
 /// Screens that only make sense before you are in the app. A signed-in person
 /// who lands on one is sent to Home.
-const _entryRoutes = {
+const entryRoutes = {
   Routes.splash,
   Routes.onboarding,
   Routes.login,
@@ -60,5 +60,5 @@ String? authRedirect({
   // Signed in. A brand-new account sees "Check your inbox", then setup, once.
   if (verifyStep) return location == Routes.verifyEmail ? null : Routes.verifyEmail;
   if (setupStep) return location == Routes.setup ? null : Routes.setup;
-  return _entryRoutes.contains(location) ? Routes.home : null;
+  return entryRoutes.contains(location) ? Routes.home : null;
 }

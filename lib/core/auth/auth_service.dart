@@ -10,12 +10,16 @@ class AuthUser {
     required this.name,
     required this.emailVerified,
     required this.method,
+    this.createdAt,
   });
   final String uid;
   final String email;
   final String name;
   final bool emailVerified;
   final SignInMethod method;
+
+  /// When the account was made ("Member since"). Null if Firebase did not say.
+  final DateTime? createdAt;
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 }
@@ -59,4 +63,15 @@ abstract class AuthService extends ChangeNotifier implements TokenProvider {
   /// Reloads the account from Firebase; true if the email is now verified.
   Future<bool> checkVerified();
   Future<void> signOut();
+
+  /// Email accounts only: checks [current], then sets [next].
+  Future<void> changePassword({required String current, required String next});
+
+  /// Proves it is really them before something sensitive (deleting the
+  /// account): the password for email accounts, a fresh Google sign-in for
+  /// Google ones. Throws [AuthException].
+  Future<void> reauthenticate({String? password});
+
+  /// Deletes the Firebase account and signs out. Call [reauthenticate] first.
+  Future<void> deleteAccount();
 }

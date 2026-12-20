@@ -492,7 +492,9 @@ void main() {
 
       await t.tap(find.text('Profile'));
       await _settle(t);
-      await t.tap(find.text('Widget gallery (dev)'));
+      await t.tap(find.text('About'));
+      await _settle(t);
+      await t.tap(find.text('Widget gallery'));
       await _settle(t);
       final fire = find.text('Simulate a fired alert');
       await t.scrollUntilVisible(fire, 300, scrollable: find.byType(Scrollable).first);

@@ -97,12 +97,13 @@ class CompanyController extends ChangeNotifier {
 /// Chart card state: selected range + its data. A failure here never touches
 /// the rest of the screen.
 class ChartController extends ChangeNotifier {
-  ChartController(this._repo, this.symbol);
+  ChartController(this._repo, this.symbol, {this.range = ChartRange.y1});
 
   final CompanyRepository _repo;
   final String symbol;
 
-  ChartRange range = ChartRange.y1;
+  /// Starts on the range chosen in Profile → Preferences (1Y by default).
+  ChartRange range;
   Fetched<ChartData>? data;
   Object? error;
   bool isLoading = true;

@@ -3,66 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
-import 'x_scaffold.dart';
+import 'page_scaffold.dart';
 import 'x_text_field.dart';
 
-/// Shared frame for the sign-in family: optional back arrow, a title, one
-/// line under it, then the form. Scrolls when the keyboard is up.
-class AuthScaffold extends StatelessWidget {
-  const AuthScaffold({
-    super.key,
-    required this.title,
-    this.line,
-    required this.children,
-    this.onBack,
-  });
-  final String title;
-  final String? line;
-  final List<Widget> children;
-  final VoidCallback? onBack;
-
-  @override
-  Widget build(BuildContext context) => XScaffold(
-    body: Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(XSpace.screenPad),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (onBack != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    tooltip: 'Back',
-                    onPressed: onBack,
-                    icon: const Icon(
-                      LucideIcons.arrowLeft,
-                      size: XIcon.md,
-                      color: XColors.text,
-                    ),
-                  ),
-                ),
-              const SizedBox(height: XSpace.s16),
-              Text(title, style: XText.h1),
-              if (line != null) ...[
-                const SizedBox(height: XSpace.s8),
-                Text(
-                  line!,
-                  style: XText.body.copyWith(color: XColors.textMuted),
-                ),
-              ],
-              const SizedBox(height: XSpace.s24),
-              ...children,
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
+/// Shared frame for the sign-in family. Same as [XPageScaffold].
+class AuthScaffold extends XPageScaffold {
+  const AuthScaffold({super.key, required super.title, super.line, required super.children, super.onBack});
 }
 
 /// A line with "or" in the middle.

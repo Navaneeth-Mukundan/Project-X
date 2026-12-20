@@ -21,3 +21,6 @@ export 'x_note.dart';
 export 'x_swipe_to_delete.dart';
 export 'x_text_button.dart';
 export 'auth_widgets.dart';
+export 'page_scaffold.dart';
+export 'settings_widgets.dart';
+export 'x_expandable.dart';

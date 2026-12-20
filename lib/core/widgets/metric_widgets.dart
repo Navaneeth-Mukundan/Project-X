@@ -1,10 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/models/metric.dart';
+import '../../shared/models/settings.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
 import '../utils/formatters.dart';
 import '../theme/spacing.dart';
+
+/// Hands the "₹ Cr / ₹ Lakh Cr" choice down to every [MetricText].
+class NumberFormatScope extends InheritedWidget {
+  const NumberFormatScope({super.key, required this.pref, required super.child});
+  final NumberFormatPref pref;
+
+  static NumberFormatPref of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NumberFormatScope>()?.pref ?? NumberFormatPref.crore;
+
+  @override
+  bool updateShouldNotify(NumberFormatScope old) => pref != old.pref;
+}
 
 /// Renders a [Metric]'s display string with tabular figures. Null value → "—".
 class MetricText extends StatelessWidget {
@@ -14,7 +27,9 @@ class MetricText extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
+  Widget build(BuildContext context) {
+    final text = metricDisplay(metric, NumberFormatScope.of(context));
+    return AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         // Default layout centers; numbers must stay left-aligned.
         layoutBuilder: (current, previous) => Stack(
@@ -22,11 +37,12 @@ class MetricText extends StatelessWidget {
           children: [...previous, ?current],
         ),
         child: Text(
-          metric.value == null ? '—' : metric.display,
-          key: ValueKey(metric.display),
+          text,
+          key: ValueKey(text),
           style: style.copyWith(color: color, fontFeatures: const [FontFeature.tabularFigures()]),
         ),
       );
+  }
 }
 
 /// "NSE · Updated 3:45 PM" in faint text. Tap → "How our data works".

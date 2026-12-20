@@ -69,6 +69,7 @@ class FirebaseAuthService extends AuthService {
       name: (u.displayName?.trim().isNotEmpty ?? false) ? u.displayName!.trim() : email.split('@').first,
       emailVerified: u.emailVerified || google,
       method: google ? SignInMethod.google : SignInMethod.password,
+      createdAt: u.metadata.creationTime,
     );
   }
 
@@ -137,6 +138,47 @@ class FirebaseAuthService extends AuthService {
     } catch (_) {}
     await _auth.signOut();
   }
+
+  @override
+  Future<void> changePassword({required String current, required String next}) => _guard(() async {
+        final u = _auth.currentUser;
+        final email = u?.email;
+        if (u == null || email == null) throw const AuthException('Please log in again.');
+        await u.reauthenticateWithCredential(fb.EmailAuthProvider.credential(email: email, password: current));
+        await u.updatePassword(next);
+      });
+
+  @override
+  Future<void> reauthenticate({String? password}) => _guard(() async {
+        final u = _auth.currentUser;
+        if (u == null) throw const AuthException('Please log in again.');
+        if (_user?.method == SignInMethod.google) {
+          _googleInit ??= GoogleSignIn.instance.initialize(serverClientId: DefaultFirebaseOptions.googleServerClientId);
+          await _googleInit;
+          final account = await GoogleSignIn.instance.authenticate();
+          final idToken = account.authentication.idToken;
+          if (idToken == null) throw const AuthException('Google did not finish signing you in. Try again.');
+          await u.reauthenticateWithCredential(fb.GoogleAuthProvider.credential(idToken: idToken));
+        } else {
+          final email = u.email;
+          if (email == null || password == null || password.isEmpty) {
+            throw const AuthException('Enter your password to continue.');
+          }
+          await u.reauthenticateWithCredential(fb.EmailAuthProvider.credential(email: email, password: password));
+        }
+      });
+
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+        final u = _auth.currentUser;
+        if (u == null) return;
+        await u.delete();
+        _verifyStep = false;
+        _setup = false;
+        try {
+          if (_googleInit != null) await GoogleSignIn.instance.signOut();
+        } catch (_) {}
+      });
 
   @override
   Future<String?> idToken({bool forceRefresh = false}) async {

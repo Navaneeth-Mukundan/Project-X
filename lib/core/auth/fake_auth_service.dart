@@ -16,6 +16,9 @@ class FakeAuthService extends AuthService {
   int verificationsSent = 0;
   bool offline = false;
   bool verifiedOnServer = false;
+  bool deleted = false;
+  String? passwordChangedTo;
+  int reauths = 0;
 
   static const demoUser = AuthUser(
     uid: 'u_demo',
@@ -51,7 +54,7 @@ class FakeAuthService extends AuthService {
   Future<void> updateName(String name) async {
     final u = _user;
     if (u == null) return;
-    _user = AuthUser(uid: u.uid, email: u.email, name: name, emailVerified: u.emailVerified, method: u.method);
+    _user = AuthUser(uid: u.uid, email: u.email, name: name, emailVerified: u.emailVerified, method: u.method, createdAt: u.createdAt);
     notifyListeners();
   }
 
@@ -113,7 +116,7 @@ class FakeAuthService extends AuthService {
     await _wait();
     final u = _user;
     if (u == null || !verifiedOnServer) return u?.emailVerified ?? false;
-    _user = AuthUser(uid: u.uid, email: u.email, name: u.name, emailVerified: true, method: u.method);
+    _user = AuthUser(uid: u.uid, email: u.email, name: u.name, emailVerified: true, method: u.method, createdAt: u.createdAt);
     notifyListeners();
     return true;
   }
@@ -124,6 +127,39 @@ class FakeAuthService extends AuthService {
     _verifyStep = false;
     _setup = false;
     notifyListeners();
+  }
+
+  @override
+  Future<void> changePassword({required String current, required String next}) async {
+    await _wait();
+    if (current == 'wrongpass') {
+      throw const AuthException('That password is not right. Try again, or reset it.', kind: AuthFailure.wrongPassword);
+    }
+    if (next.length < 8) {
+      throw const AuthException('Pick a stronger password: at least 8 characters.', kind: AuthFailure.weakPassword);
+    }
+    passwordChangedTo = next;
+  }
+
+  @override
+  Future<void> reauthenticate({String? password}) async {
+    await _wait();
+    if (_user?.method == SignInMethod.google) {
+      reauths++;
+      return;
+    }
+    if (password == null || password.isEmpty) throw const AuthException('Enter your password to continue.');
+    if (password == 'wrongpass') {
+      throw const AuthException('That password is not right. Try again, or reset it.', kind: AuthFailure.wrongPassword);
+    }
+    reauths++;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await _wait();
+    deleted = true;
+    await signOut();
   }
 
   @override

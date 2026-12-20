@@ -222,7 +222,8 @@ void main() {
       expect(find.text('0 of 20 alerts set'), findsOneWidget);
       await t.tap(find.text('Profile'));
       await _settle(t);
-      expect(find.text('Open source licenses'), findsOneWidget);
+      expect(find.text('Notifications'), findsWidgets);
+      expect(find.text('Log out'), findsOneWidget);
       await t.tap(find.text('Home'));
       await _settle(t);
       expect(find.text('Nifty 50'), findsOneWidget); // tab kept its state

@@ -1,3 +1,7 @@
+import '../../shared/models/metric.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
+import '../../shared/models/settings.dart';
+
 /// IST = UTC+5:30 (no DST), so no tz package needed.
 DateTime toIst(DateTime t) =>
     t.toUtc().add(const Duration(hours: 5, minutes: 30));
@@ -52,4 +56,28 @@ String formatDateIst(DateTime t) {
 String greetingIst(DateTime t) {
   final h = toIst(t).hour;
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+/// The text for a [Metric], honouring the "₹ Cr / ₹ Lakh Cr" preference.
+/// Everything else keeps the server's own `display`.
+String metricDisplay(Metric m, NumberFormatPref pref) {
+  final v = m.value;
+  if (v == null) return '—';
+  if (pref == NumberFormatPref.lakhCrore && m.unit == MetricUnit.inrCr && v.abs() >= 100000 && m.display.endsWith(' Cr')) {
+    final lakh = (v / 100000).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+    return '${v < 0 ? '−' : ''}₹${lakh.replaceFirst('-', '')} Lakh Cr';
+  }
+  return m.display;
+}
+
+/// "Dec 2026" in IST, for "Member since".
+String formatMonthYear(DateTime t) {
+  final d = toIst(t);
+  return '${_months[d.month - 1]} ${d.year}';
+}
+
+/// "10:00 PM".
+String formatClock(TimeOfDay t) {
+  final h12 = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '$h12:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
 }

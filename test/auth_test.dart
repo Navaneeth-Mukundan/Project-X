@@ -521,7 +521,8 @@ void main() {
         expect(socket.status.value, SocketStatus.connected);
         expect(find.text(_sam.email), findsOneWidget);
 
-        await _tap(t, 'Log out');
+        await _tap(t, 'Log out'); // the row opens a confirm sheet
+        await _tap(t, 'Log out'); // the sheet's button
         await _settle(t);
 
         expect(find.text('Welcome back'), findsOneWidget);

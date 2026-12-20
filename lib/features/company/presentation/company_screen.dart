@@ -17,6 +17,7 @@ import '../data/company_repository.dart';
 import '../domain/company_placeholder.dart';
 import 'chart_section.dart';
 import 'company_controller.dart';
+import '../../../shared/stores/settings_store.dart';
 import 'company_sheets.dart';
 import 'health_visual.dart';
 
@@ -42,7 +43,11 @@ class CompanyScreen extends StatelessWidget {
           )..load(),
         ),
         ChangeNotifierProvider(
-          create: (ctx) => ChartController(ctx.read<CompanyRepository>(), sym)..load(),
+          create: (ctx) => ChartController(
+            ctx.read<CompanyRepository>(),
+            sym,
+            range: ctx.read<SettingsStore>().preferences.chartRange,
+          )..load(),
         ),
       ],
       child: _CompanyView(symbol: sym),

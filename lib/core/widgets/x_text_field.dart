@@ -24,6 +24,9 @@ class XTextField extends StatelessWidget {
     this.autofillHints,
     this.enabled = true,
     this.textCapitalization = TextCapitalization.none,
+    this.maxLines = 1,
+    this.minLines,
+    this.maxLength,
   });
 
   final TextEditingController controller;
@@ -41,6 +44,11 @@ class XTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final bool enabled;
   final TextCapitalization textCapitalization;
+
+  /// A message box: [minLines] to [maxLines] tall. The default is one line.
+  final int maxLines;
+  final int? minLines;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -71,6 +79,10 @@ class XTextField extends StatelessWidget {
                   onSubmitted: onSubmitted,
                   autofillHints: autofillHints,
                   textCapitalization: textCapitalization,
+                  maxLines: obscureText ? 1 : maxLines,
+                  minLines: obscureText ? 1 : minLines,
+                  maxLength: maxLength,
+                  buildCounter: maxLength == null ? null : (_, {required currentLength, required isFocused, maxLength}) => null,
                   enableSuggestions: !obscureText,
                   autocorrect: !obscureText,
                   inputFormatters: inputFormatters,
