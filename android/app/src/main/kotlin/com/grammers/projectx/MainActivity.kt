@@ -1,4 +1,4 @@
-package com.example.project_x
+package com.grammers.projectx
 
 import io.flutter.embedding.android.FlutterActivity
 
