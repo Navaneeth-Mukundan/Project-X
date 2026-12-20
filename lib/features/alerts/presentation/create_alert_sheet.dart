@@ -74,12 +74,12 @@ class _FormState extends State<_Form> {
     final noteSeen = context.watch<AlertsStore>().delayNoteSeen;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('STOCK', style: XText.overline.copyWith(color: XColors.textFaint)),
-      const SizedBox(height: 8),
+      const SizedBox(height: XSpace.s8),
       if (c.symbol == null) _Picker(controller: _search) else _Chosen(c: c),
       if (c.symbol != null) ...[
         const SizedBox(height: XSpace.s20),
         Text('ALERT ME WHEN', style: XText.overline.copyWith(color: XColors.textFaint)),
-        const SizedBox(height: 4),
+        const SizedBox(height: XSpace.s4),
         for (final t in AlertType.values) _TypeOption(type: t, selected: c.type == t, onTap: () => c.setType(t)),
         if (c.isPriceType) ...[
           const SizedBox(height: XSpace.s12),
@@ -146,11 +146,11 @@ class _Picker extends StatelessWidget {
     final starred = context.watch<WatchlistStore>().symbols;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       XSearchBar(controller: controller, onChanged: p.onQueryChanged, hint: 'Search by name or symbol'),
-      const SizedBox(height: 8),
+      const SizedBox(height: XSpace.s8),
       if (p.phase == SearchPhase.idle && starred.isNotEmpty) ...[
-        const SizedBox(height: 4),
+        const SizedBox(height: XSpace.s4),
         const Text('From your watchlist', style: XText.label),
-        const SizedBox(height: 8),
+        const SizedBox(height: XSpace.s8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final s in starred.take(8))
             XChip(
@@ -235,7 +235,7 @@ class _TypeOption extends StatelessWidget {
             child: Row(children: [
               Icon(selected ? LucideIcons.circleCheck : LucideIcons.circle,
                   size: XIcon.md, color: selected ? XColors.info : XColors.textFaint),
-              const SizedBox(width: 12),
+              const SizedBox(width: XSpace.s12),
               Expanded(
                 child: Text(_labels[type]!,
                     style: XText.bodyL.copyWith(color: selected ? XColors.text : XColors.textSecondary)),

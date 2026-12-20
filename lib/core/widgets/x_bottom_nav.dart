@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/spacing.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
 
@@ -38,7 +39,7 @@ class XBottomNav extends StatelessWidget {
                       child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(items[i].icon,
                             size: 22, color: i == index ? XColors.text : XColors.textMuted),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: XSpace.s4),
                         Text(items[i].label,
                             maxLines: 1,
                             style: XText.caption.copyWith(

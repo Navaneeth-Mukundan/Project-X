@@ -51,7 +51,7 @@ class StockRow extends StatelessWidget {
                         text: '$flags ${flags == 1 ? 'flag' : 'flags'}',
                       ),
                   ]),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: XSpace.s2),
                   Text(name, style: XText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                   if (whyMovedSay != null && whyMovedSay!.isNotEmpty)
                     Padding(
@@ -62,7 +62,7 @@ class StockRow extends StatelessWidget {
                     ),
                 ]),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: XSpace.s12),
               // Not flexible: hugs its content, flush right. Capped so large
               // text shrinks the price instead of squeezing the left side.
               ConstrainedBox(

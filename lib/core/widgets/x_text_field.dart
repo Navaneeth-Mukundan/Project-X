@@ -55,7 +55,7 @@ class XTextField extends StatelessWidget {
           child: Row(children: [
             if (prefix != null) ...[
               Text(prefix!, style: XText.bodyL.copyWith(color: XColors.textMuted)),
-              const SizedBox(width: 8),
+              const SizedBox(width: XSpace.s8),
             ],
             Expanded(
               child: Semantics(

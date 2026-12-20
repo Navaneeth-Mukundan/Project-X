@@ -40,6 +40,16 @@ abstract final class XMotion {
   static const curve = Curves.easeOut;
 }
 
+/// Fixed sizes for cards, charts and columns.
+abstract final class XSize {
+  static const chartHeight = 220.0;
+  static const chartCardHeight = 264.0; // chart + range pills
+  static const watchCardWidth = 156.0;
+  static const flagCardWidth = 164.0;
+  static const rankColumn = 28.0;
+  static const panelHeight = 300.0; // gallery state previews
+}
+
 /// Icon sizes (Lucide, 2 px stroke). Never type a size next to an Icon.
 abstract final class XIcon {
   static const sm = 16.0;

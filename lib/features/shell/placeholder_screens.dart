@@ -24,7 +24,7 @@ class _Placeholder extends StatelessWidget {
               Icon(icon, size: XIcon.lg, color: XColors.textMuted),
               const SizedBox(height: XSpace.s12),
               Text(title, style: XText.h2),
-              const SizedBox(height: 6),
+              const SizedBox(height: XSpace.s6),
               Text(line, textAlign: TextAlign.center, style: XText.body),
               for (final w in extra) ...[const SizedBox(height: XSpace.s12), w],
             ]),

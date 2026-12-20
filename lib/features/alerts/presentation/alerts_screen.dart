@@ -177,7 +177,7 @@ class _ActiveRow extends StatelessWidget {
                             color: on ? XColors.text : XColors.textMuted,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: XSpace.s2),
                         Text(
                           alertCondition(alert),
                           style: XText.body.copyWith(
@@ -186,7 +186,7 @@ class _ActiveRow extends StatelessWidget {
                                 : XColors.textFaint,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: XSpace.s2),
                         Text(
                           'Created ${formatDateIst(alert.createdAt)}',
                           style: XText.caption,
@@ -246,7 +246,7 @@ class _HistoryRow extends StatelessWidget {
               color: XColors.watch,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: XSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +260,7 @@ class _HistoryRow extends StatelessWidget {
                     padding: const EdgeInsets.only(top: XSpace.s2),
                     child: Text(alert.firedNote!, style: XText.label),
                   ),
-                const SizedBox(height: 2),
+                const SizedBox(height: XSpace.s2),
                 Text(
                   '${timeAgo(at)} · ${formatDateIst(at)}, ${formatTimeIst(at)}',
                   style: XText.caption,

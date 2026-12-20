@@ -115,7 +115,7 @@ class _HomeContent extends StatelessWidget {
           actionLabel: watchEmpty ? null : 'See all',
           onAction: () => context.go(Routes.watchlist),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: XSpace.s4),
         if (watchEmpty)
           XCard(
             child: Column(children: [
@@ -156,7 +156,7 @@ class _HomeContent extends StatelessWidget {
         if (flagged.isNotEmpty) ...[
           _gap,
           const SectionHeader(title: 'Red flags in your watchlist'),
-          const SizedBox(height: 8),
+          const SizedBox(height: XSpace.s8),
           XCard(
             padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: XSpace.s6),
             child: Column(children: [
@@ -167,13 +167,13 @@ class _HomeContent extends StatelessWidget {
         if (recent.isNotEmpty && !skeleton) ...[
           _gap,
           const SectionHeader(title: 'Recently viewed'),
-          const SizedBox(height: 8),
+          const SizedBox(height: XSpace.s8),
           _RecentCards(items: recent),
         ],
         if (data.mostSearched.isNotEmpty) ...[
           _gap,
           const SectionHeader(title: 'Most searched today'),
-          const SizedBox(height: 12),
+          const SizedBox(height: XSpace.s12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final s in data.mostSearched.take(10))
               _SymbolChip(
@@ -206,7 +206,7 @@ class _Header extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${greetingIst(now)}$name', style: XText.h2),
-          const SizedBox(height: 2),
+          const SizedBox(height: XSpace.s2),
           Text(formatDateIst(now), style: XText.label),
         ]),
       ),
@@ -251,7 +251,7 @@ class _MarketStrip extends StatelessWidget {
             for (var i = 0; i < indices.length; i++) ...[
               if (i > 0) const SizedBox(width: XSpace.cardGap),
               SizedBox(
-                width: 156,
+                width: XSize.watchCardWidth,
                 child: XCard(
                   padding: const EdgeInsets.symmetric(horizontal: XSpace.s14, vertical: XSpace.s12),
                   child: Column(
@@ -259,9 +259,9 @@ class _MarketStrip extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(indices[i].name, style: XText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: XSpace.s2),
                       MetricText(indices[i].price, style: XText.numberS),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: XSpace.s2),
                       PriceChange(pct: indices[i].changePct.value),
                     ],
                   ),
@@ -271,7 +271,7 @@ class _MarketStrip extends StatelessWidget {
           ]),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: XSpace.s8),
       Text('Delayed $delay · NSE', style: XText.caption),
     ]);
   }
@@ -289,7 +289,7 @@ class _FlagRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: XSpace.minTouch + 12),
           child: Row(children: [
             StatusIcon(status: item.flag.status),
-            const SizedBox(width: 12),
+            const SizedBox(width: XSpace.s12),
             Expanded(
               flex: 3,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -297,7 +297,7 @@ class _FlagRow extends StatelessWidget {
                 Text(item.symbol, style: XText.caption),
               ]),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: XSpace.s8),
             Expanded(
               flex: 2,
               child: Text(item.flag.display,
@@ -323,7 +323,7 @@ class _RecentCards extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(width: XSpace.cardGap),
             SizedBox(
-              width: 164,
+              width: XSize.flagCardWidth,
               child: XCard(
                 onTap: () => context.push(Routes.company(items[i].symbol)),
                 child: Column(

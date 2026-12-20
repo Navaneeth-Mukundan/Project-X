@@ -21,7 +21,7 @@ class SparkBars extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             for (var i = 0; i < values.length; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
+              if (i > 0) const SizedBox(width: XSpace.s6),
               Expanded(
                 child: FractionallySizedBox(
                   heightFactor: values[i].clamp(0.08, 1.0),
@@ -136,7 +136,7 @@ class SplitBar extends StatelessWidget {
             height: 10,
             child: Row(children: [
               for (var i = 0; i < slices.length; i++) ...[
-                if (i > 0) const SizedBox(width: 2),
+                if (i > 0) const SizedBox(width: XSpace.s2),
                 Expanded(
                   flex: (slices[i].pct * 10).round().clamp(1, 1000),
                   child: Container(color: _c(i)),
@@ -150,7 +150,7 @@ class SplitBar extends StatelessWidget {
           for (var i = 0; i < slices.length; i++)
             Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 8, height: 8, decoration: BoxDecoration(color: _c(i), shape: BoxShape.circle)),
-              const SizedBox(width: 6),
+              const SizedBox(width: XSpace.s6),
               Text('${slices[i].label} ${slices[i].pct.toStringAsFixed(0)}%', style: XText.caption),
             ]),
         ]),

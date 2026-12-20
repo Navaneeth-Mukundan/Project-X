@@ -145,7 +145,7 @@ class _TopBar extends StatelessWidget {
                 style: XText.bodyL.copyWith(fontWeight: FontWeight.w600)),
           ),
           XIconButton(icon: LucideIcons.bell, semanticLabel: 'Create alert', onPressed: onBell),
-          const SizedBox(width: 8),
+          const SizedBox(width: XSpace.s8),
           XIconButton(
             icon: LucideIcons.star,
             semanticLabel: starred ? 'Remove from watchlist' : 'Add to watchlist',
@@ -153,7 +153,7 @@ class _TopBar extends StatelessWidget {
             background: starred ? XColors.watchBg : XColors.surface,
             onPressed: onStar,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: XSpace.s8),
           XIconButton(icon: LucideIcons.share2, semanticLabel: 'Share', onPressed: onShare),
         ]),
       );
@@ -175,18 +175,18 @@ class _Content extends StatelessWidget {
       children: [
         // 2. Name, sector, cap size
         Text(c.name, style: XText.h1),
-        const SizedBox(height: 4),
+        const SizedBox(height: XSpace.s4),
         Text(_subtitle(c), style: XText.label),
         const SizedBox(height: XSpace.s16),
 
         // 3. Price + change + source
         MetricText(q.price, style: XText.display),
-        const SizedBox(height: 6),
+        const SizedBox(height: XSpace.s6),
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
           PriceChange(pct: q.changePct.value, style: XText.bodyL),
           Text(q.change.value == null ? '' : q.change.display, style: XText.label),
         ]),
-        const SizedBox(height: 6),
+        const SizedBox(height: XSpace.s6),
         SourceLine(
           source: 'Delayed ${q.delayMinutes} min · ${q.price.source}',
           asOf: q.price.asOf,
@@ -195,7 +195,7 @@ class _Content extends StatelessWidget {
 
         // 4. Chart
         if (skeleton)
-          const XCard(child: SizedBox(height: 220 + 44))
+          const XCard(child: SizedBox(height: XSize.chartCardHeight))
         else
           const ChartSection(),
         gap,
@@ -229,7 +229,7 @@ class _Content extends StatelessWidget {
         XCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('What they do', style: XText.h2),
-            const SizedBox(height: 8),
+            const SizedBox(height: XSpace.s8),
             Text(c.about.say, style: XText.body),
             if (c.about.revenueSplit.isNotEmpty) ...[
               const SizedBox(height: XSpace.s16),
@@ -261,9 +261,9 @@ class _WhyMoved extends StatelessWidget {
   Widget build(BuildContext context) => XCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('WHY IT MOVED TODAY', style: XText.overline),
-          const SizedBox(height: 8),
+          const SizedBox(height: XSpace.s8),
           Text(w.say, style: XText.bodyL),
-          const SizedBox(height: 10),
+          const SizedBox(height: XSpace.s10),
           SourceLine(source: w.source, asOf: w.asOf),
         ]),
       );
@@ -290,7 +290,7 @@ class _RedFlagsCard extends StatelessWidget {
           const Expanded(child: Text('Red flags', style: XText.h2)),
           if (rf.summary.isNotEmpty) StatusPill(status: _worst, text: rf.summary),
         ]),
-        const SizedBox(height: 4),
+        const SizedBox(height: XSpace.s4),
         for (final f in rf.items)
           InkWell(
             onTap: skeleton ? null : () => showRedFlagSheet(context, f, company),
@@ -300,12 +300,12 @@ class _RedFlagsCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: XSpace.s6),
                 child: Row(children: [
                   StatusIcon(status: f.status),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: XSpace.s12),
                   Expanded(
                     flex: 3,
                     child: Text(f.title, style: XText.body.copyWith(color: XColors.text)),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: XSpace.s8),
                   Expanded(
                     flex: 2,
                     child: Text(f.display,
@@ -333,7 +333,7 @@ class _TrustNote extends StatelessWidget {
             padding: EdgeInsets.only(top: XSpace.s2),
             child: Icon(LucideIcons.shieldCheck, size: XIcon.sm, color: XColors.info),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: XSpace.s10),
           Expanded(
             child: Text(
               'Numbers come from NSE and company filings, delayed ${company.meta.dataDelay}. '

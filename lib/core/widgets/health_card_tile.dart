@@ -49,10 +49,10 @@ class HealthCardTile extends StatelessWidget {
                   padding: const EdgeInsets.only(top: XSpace.s6),
                   child: Text(title, style: XText.label),
                 )),
-                const SizedBox(width: 8),
+                const SizedBox(width: XSpace.s8),
                 StatusIcon(status: status),
               ]),
-              const SizedBox(height: 4),
+              const SizedBox(height: XSpace.s4),
               FittedBox(
                 fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
                 child: MetricText(metric),
@@ -60,7 +60,7 @@ class HealthCardTile extends StatelessWidget {
             ]),
             const SizedBox(height: XSpace.s12),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (visual != null) ...[visual!, const SizedBox(height: 10)],
+              if (visual != null) ...[visual!, const SizedBox(height: XSpace.s10)],
               ConstrainedBox(
                 constraints: BoxConstraints(minHeight: twoLines),
                 child: Text(say, style: XText.caption.copyWith(color: XColors.textSecondary)),

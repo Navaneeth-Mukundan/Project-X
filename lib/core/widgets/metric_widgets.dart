@@ -60,7 +60,7 @@ class StaleBanner extends StatelessWidget {
         color: XColors.watchBg,
         child: Row(children: [
           const Icon(LucideIcons.clock, size: 16, color: XColors.watch),
-          const SizedBox(width: 8),
+          const SizedBox(width: XSpace.s8),
           Text('Last updated ${timeAgo(asOf)}',
               style: XText.label.copyWith(color: XColors.watch)),
         ]),

@@ -73,7 +73,7 @@ class _SearchViewState extends State<_SearchView> {
               semanticLabel: 'Back',
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: XSpace.s12),
             Expanded(
               child: XSearchBar(
                 controller: _field,
@@ -139,7 +139,7 @@ class _Idle extends StatelessWidget {
               onTap: () => onPickQuery(q),
               child: Row(children: [
                 const Icon(LucideIcons.history, size: XIcon.sm, color: XColors.textMuted),
-                const SizedBox(width: 12),
+                const SizedBox(width: XSpace.s12),
                 Expanded(child: Text(q, style: XText.body.copyWith(color: XColors.text))),
               ]),
             ),
@@ -152,7 +152,7 @@ class _Idle extends StatelessWidget {
               onTap: () => onOpen(most[i].symbol),
               child: Row(children: [
                 SizedBox(
-                  width: 28,
+                  width: XSize.rankColumn,
                   child: Text('${i + 1}', style: XText.label),
                 ),
                 Expanded(
@@ -210,7 +210,7 @@ class _Results extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.symbol, style: XText.bodyL.copyWith(fontWeight: FontWeight.w600)),
                   Text(r.name, style: XText.body),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: XSpace.s2),
                   Text([r.exchange, if (r.sector.isNotEmpty) r.sector].join(' · '), style: XText.caption),
                 ]),
               ),

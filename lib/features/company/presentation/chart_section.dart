@@ -13,7 +13,7 @@ import '../../../core/theme/spacing.dart';
 class ChartSection extends StatelessWidget {
   const ChartSection({super.key});
 
-  static const _h = 220.0;
+  static const _h = XSize.chartHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class ChartSection extends StatelessWidget {
           ),
           XLineChart(points: data.points, status: data.status, height: _h),
         ] else
-          SizedBox(height: _h + 28, child: _placeholder(c)),
+          SizedBox(height: XSize.chartCardHeight, child: _placeholder(c)),
         RangePills(
           selected: c.range.label,
           onChanged: (l) => c.select(ChartRange.fromLabel(l)),

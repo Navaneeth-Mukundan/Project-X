@@ -17,7 +17,7 @@ class _Block extends StatelessWidget {
         padding: const EdgeInsets.only(top: XSpace.s20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title.toUpperCase(), style: XText.overline.copyWith(color: XColors.textFaint)),
-          const SizedBox(height: 6),
+          const SizedBox(height: XSpace.s6),
           child,
         ]),
       );
@@ -31,7 +31,7 @@ void showHealthSheet(BuildContext context, HealthCard card) {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Flexible(child: MetricText(m, style: XText.displayM)),
-        const SizedBox(width: 12),
+        const SizedBox(width: XSpace.s12),
         StatusPill(status: card.status),
       ]),
       const SizedBox(height: XSpace.s16),
@@ -61,7 +61,7 @@ void showRedFlagSheet(BuildContext context, RedFlag flag, Company company) {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         StatusIcon(status: flag.status),
-        const SizedBox(width: 12),
+        const SizedBox(width: XSpace.s12),
         Expanded(child: Text(flag.display, style: XText.number)),
         StatusPill(status: flag.status),
       ]),
