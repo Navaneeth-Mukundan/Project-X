@@ -5,6 +5,9 @@ abstract final class Routes {
   static const signup = '/signup';
   static const verifyEmail = '/verify-email';
   static const forgotPassword = '/forgot-password';
+  static const setup = '/setup';
+  static const update = '/update';
+  static const maintenance = '/maintenance';
   static const home = '/home';
   static const watchlist = '/watchlist';
   static const alerts = '/alerts';

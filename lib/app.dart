@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'core/auth/auth_service.dart';
+import 'core/gate/app_gate.dart';
 import 'core/storage/onboarding_flag.dart';
 import 'core/router/app_router.dart';
 import 'core/router/routes.dart';
@@ -21,6 +22,7 @@ class _ProjectXAppState extends State<ProjectXApp> {
     initialLocation: widget.initialLocation,
     auth: context.read<AuthService>(),
     onboarding: context.read<OnboardingFlag>(),
+    gate: context.read<AppGate>(),
   );
 
   @override

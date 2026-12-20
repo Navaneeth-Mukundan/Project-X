@@ -4,17 +4,20 @@ import '../../features/alerts/presentation/alerts_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
+import '../../features/auth/presentation/setup_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/company/presentation/company_screen.dart';
 import '../../features/gallery/gallery_screen.dart';
+import '../../features/gate/presentation/gate_screens.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/search/presentation/search_screen.dart';
 import '../../features/shell/app_shell.dart';
 import '../../features/shell/placeholder_screens.dart';
 import '../../features/watchlist/presentation/watchlist_screen.dart';
 import '../auth/auth_service.dart';
+import '../gate/app_gate.dart';
 import '../storage/onboarding_flag.dart';
 import 'auth_redirect.dart';
 import 'routes.dart';
@@ -31,12 +34,13 @@ GoRouter buildRouter({
   String initialLocation = Routes.splash,
   required AuthService auth,
   required OnboardingFlag onboarding,
+  required AppGate gate,
 }) {
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   return GoRouter(
     navigatorKey: rootKey,
     initialLocation: initialLocation,
-    refreshListenable: Listenable.merge([auth, onboarding]),
+    refreshListenable: Listenable.merge([auth, onboarding, gate]),
     redirect: (_, state) => authRedirect(
       location: state.uri.path,
       authReady: auth.ready,
@@ -44,6 +48,9 @@ GoRouter buildRouter({
       onboarded: onboarding.done,
       user: auth.user,
       verifyStep: auth.needsVerifyStep,
+      setupStep: auth.needsSetup,
+      gateLoaded: gate.loaded,
+      gate: gate.status,
     ),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
@@ -51,6 +58,9 @@ GoRouter buildRouter({
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.signup, builder: (_, _) => const SignUpScreen()),
       GoRoute(path: Routes.verifyEmail, builder: (_, _) => const VerifyEmailScreen()),
+      GoRoute(path: Routes.setup, builder: (_, _) => const SetupScreen()),
+      GoRoute(path: Routes.update, builder: (_, _) => const UpdateScreen()),
+      GoRoute(path: Routes.maintenance, builder: (_, _) => const MaintenanceScreen()),
       GoRoute(path: Routes.forgotPassword, builder: (_, _) => const ForgotPasswordScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),

@@ -10,6 +10,7 @@ import '../shared/stores/watchlist_store.dart';
 import 'auth/auth_service.dart';
 import 'auth/fake_auth_service.dart';
 import 'auth/session_service.dart';
+import 'gate/app_gate.dart';
 import 'cache/cache_store.dart';
 import 'cache/cached_fetcher.dart';
 import 'network/api_client.dart';
@@ -45,7 +46,7 @@ class MockSettings extends ChangeNotifier {
 /// [cache], [prefs] and [settings] exist so tests can inject in-memory stores
 /// and pre-set mock switches.
 class AppProviders extends StatelessWidget {
-  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings, this.socket, this.auth});
+  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings, this.socket, this.auth, this.gate});
 
   final Widget child;
   final CacheStore? cache;
@@ -57,6 +58,9 @@ class AppProviders extends StatelessWidget {
 
   /// Real Firebase auth in the app; tests default to a signed-in fake.
   final AuthService? auth;
+
+  /// Remote Config in the app; tests default to "all clear".
+  final AppGate? gate;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -83,6 +87,9 @@ class AppProviders extends StatelessWidget {
           ),
           ChangeNotifierProvider<AuthService>(
             create: (_) => auth ?? FakeAuthService(signedIn: FakeAuthService.demoUser),
+          ),
+          ChangeNotifierProvider<AppGate>(
+            create: (_) => gate ?? FakeAppGate(),
           ),
           Provider<CachedFetcher>(
             create: (ctx) => CachedFetcher(ctx.read<ApiClient>(), ctx.read<CacheStore>()),
