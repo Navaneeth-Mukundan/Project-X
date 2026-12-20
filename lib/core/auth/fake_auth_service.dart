@@ -10,6 +10,8 @@ class FakeAuthService extends AuthService {
   AuthUser? _user;
   final Duration latency;
   bool _verifyStep = false;
+  bool _setup = false;
+  bool googleIsNew = false;
   final List<String> resets = [];
   int verificationsSent = 0;
   bool offline = false;
@@ -36,6 +38,23 @@ class FakeAuthService extends AuthService {
     notifyListeners();
   }
 
+  @override
+  bool get needsSetup => _setup;
+  @override
+  void finishSetup() {
+    if (!_setup) return;
+    _setup = false;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> updateName(String name) async {
+    final u = _user;
+    if (u == null) return;
+    _user = AuthUser(uid: u.uid, email: u.email, name: name, emailVerified: u.emailVerified, method: u.method);
+    notifyListeners();
+  }
+
   Future<void> _wait() async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     if (offline) {
@@ -51,6 +70,7 @@ class FakeAuthService extends AuthService {
     }
     verificationsSent++;
     _verifyStep = true;
+    _setup = true;
     _user = AuthUser(uid: 'u_new', email: email, name: name, emailVerified: false, method: SignInMethod.password);
     notifyListeners();
   }
@@ -71,6 +91,7 @@ class FakeAuthService extends AuthService {
   @override
   Future<void> signInWithGoogle() async {
     await _wait();
+    _setup = googleIsNew;
     _user = const AuthUser(uid: 'u_g', email: 'sam@gmail.com', name: 'Sam Patel', emailVerified: true, method: SignInMethod.google);
     notifyListeners();
   }
@@ -101,6 +122,7 @@ class FakeAuthService extends AuthService {
   Future<void> signOut() async {
     _user = null;
     _verifyStep = false;
+    _setup = false;
     notifyListeners();
   }
 

@@ -22,6 +22,7 @@ class FirebaseAuthService extends AuthService {
   AuthUser? _user;
   bool _ready = false;
   bool _verifyStep = false;
+  bool _setup = false;
   Future<void>? _googleInit;
 
   @override
@@ -30,6 +31,26 @@ class FirebaseAuthService extends AuthService {
   AuthUser? get user => _user;
   @override
   bool get needsVerifyStep => _verifyStep;
+
+  @override
+  bool get needsSetup => _setup;
+
+  @override
+  void finishSetup() {
+    if (!_setup) return;
+    _setup = false;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> updateName(String name) => _guard(() async {
+        final u = _auth.currentUser;
+        if (u == null) return;
+        await u.updateDisplayName(name.trim());
+        await u.reload();
+        _user = _map(_auth.currentUser);
+        notifyListeners();
+      });
 
   @override
   void finishVerifyStep() {
@@ -63,6 +84,7 @@ class FirebaseAuthService extends AuthService {
         } catch (_) {}
         await u.reload();
         _verifyStep = true;
+        _setup = true;
         _user = _map(_auth.currentUser);
         notifyListeners();
       });
@@ -78,7 +100,11 @@ class FirebaseAuthService extends AuthService {
         final account = await GoogleSignIn.instance.authenticate();
         final idToken = account.authentication.idToken;
         if (idToken == null) throw const AuthException('Google did not finish signing you in. Try again.');
-        await _auth.signInWithCredential(fb.GoogleAuthProvider.credential(idToken: idToken));
+        final cred = await _auth.signInWithCredential(fb.GoogleAuthProvider.credential(idToken: idToken));
+        if (cred.additionalUserInfo?.isNewUser ?? false) {
+          _setup = true;
+          notifyListeners();
+        }
       });
 
   @override
@@ -105,6 +131,7 @@ class FirebaseAuthService extends AuthService {
   @override
   Future<void> signOut() async {
     _verifyStep = false;
+    _setup = false;
     try {
       if (_googleInit != null) await GoogleSignIn.instance.signOut();
     } catch (_) {}

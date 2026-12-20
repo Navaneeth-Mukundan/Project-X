@@ -44,6 +44,12 @@ abstract class AuthService extends ChangeNotifier implements TokenProvider {
   bool get needsVerifyStep;
   void finishVerifyStep();
 
+  /// New accounts (email sign-up, or a first Google sign-in) see the
+  /// first-time setup once: name, and how they invest. Cleared by [finishSetup].
+  bool get needsSetup;
+  void finishSetup();
+  Future<void> updateName(String name);
+
   Future<void> signUp({required String name, required String email, required String password});
   Future<void> signIn({required String email, required String password});
   Future<void> signInWithGoogle();
