@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../core/storage/prefs.dart';
@@ -11,6 +12,11 @@ class WatchlistStore extends ChangeNotifier {
   static const _key = 'watchlist_symbols';
 
   final _symbols = <String>[];
+  final _added = StreamController<String>.broadcast();
+
+  /// Fires each time the person stars a stock (not on load, not on Undo).
+  /// Push uses it to ask for notification permission after the first one.
+  Stream<String> get added => _added.stream;
   List<String> get symbols => List.unmodifiable(_symbols);
   int get length => _symbols.length;
   bool contains(String symbol) => _symbols.contains(symbol.toUpperCase());
@@ -47,6 +53,7 @@ class WatchlistStore extends ChangeNotifier {
     }
     _symbols.add(s);
     _save();
+    _added.add(s);
     return true;
   }
 
@@ -78,5 +85,11 @@ class WatchlistStore extends ChangeNotifier {
   void _save() {
     _prefs.write(_key, jsonEncode(_symbols));
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _added.close();
+    super.dispose();
   }
 }
