@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../core/auth/auth_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/colors.dart';
@@ -39,6 +41,17 @@ class ProfilePlaceholder extends StatelessWidget {
         title: 'Profile',
         line: 'Account and settings arrive in step 6.',
         extra: [
+          Builder(builder: (ctx) {
+            final user = ctx.watch<AuthService>().user;
+            return user == null ? const SizedBox.shrink() : Text(user.email, style: XText.label);
+          }),
+          Builder(
+            builder: (ctx) => XButton(
+              label: 'Log out',
+              kind: XButtonKind.danger,
+              onPressed: () => ctx.read<AuthService>().signOut(),
+            ),
+          ),
           XButton(
             label: 'Open source licenses',
             kind: XButtonKind.secondary,

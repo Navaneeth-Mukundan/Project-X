@@ -3,18 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'app.dart';
 import 'core/app_providers.dart';
+import 'core/auth/auth_service.dart';
+import 'core/auth/fake_auth_service.dart';
+import 'core/auth/firebase_auth_service.dart';
+import 'firebase_options.dart';
 import 'core/licenses.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   registerFontLicenses();
+  AuthService auth;
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    auth = FirebaseAuthService();
   } catch (e) {
-    // Firebase isn't configured on every platform yet (e.g. desktop).
-    // The app must still start; auth arrives in step 5.
+    // Firebase is only configured for Android so far. Elsewhere (desktop,
+    // web) the app still starts, on a demo sign-in that talks to nobody.
     debugPrint('Firebase init skipped: $e');
+    auth = FakeAuthService();
   }
-  runApp(const AppProviders(child: ProjectXApp()));
+  runApp(AppProviders(auth: auth, child: const ProjectXApp()));
 }

@@ -7,12 +7,16 @@ import '../features/watchlist/data/watchlist_repository.dart';
 import '../shared/stores/alerts_store.dart';
 import '../shared/stores/recent_store.dart';
 import '../shared/stores/watchlist_store.dart';
+import 'auth/auth_service.dart';
+import 'auth/fake_auth_service.dart';
+import 'auth/session_service.dart';
 import 'cache/cache_store.dart';
 import 'cache/cached_fetcher.dart';
 import 'network/api_client.dart';
 import 'network/mock_api_client.dart';
 import 'realtime/socket_lifecycle.dart';
 import 'realtime/socket_service.dart';
+import 'storage/onboarding_flag.dart';
 import 'storage/prefs.dart';
 
 /// Dev switches for the mock API (shown in the gallery). Step 7 deletes this.
@@ -41,7 +45,7 @@ class MockSettings extends ChangeNotifier {
 /// [cache], [prefs] and [settings] exist so tests can inject in-memory stores
 /// and pre-set mock switches.
 class AppProviders extends StatelessWidget {
-  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings, this.socket});
+  const AppProviders({super.key, required this.child, this.cache, this.prefs, this.settings, this.socket, this.auth});
 
   final Widget child;
   final CacheStore? cache;
@@ -50,6 +54,9 @@ class AppProviders extends StatelessWidget {
 
   /// Tests pass a non-ticking [MockSocketService] so no timers stay pending.
   final SocketService? socket;
+
+  /// Real Firebase auth in the app; tests default to a signed-in fake.
+  final AuthService? auth;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -73,6 +80,9 @@ class AppProviders extends StatelessWidget {
           Provider<SocketService>(
             create: (_) => socket ?? MockSocketService(),
             dispose: (_, s) => s.dispose(),
+          ),
+          ChangeNotifierProvider<AuthService>(
+            create: (_) => auth ?? FakeAuthService(signedIn: FakeAuthService.demoUser),
           ),
           Provider<CachedFetcher>(
             create: (ctx) => CachedFetcher(ctx.read<ApiClient>(), ctx.read<CacheStore>()),
@@ -98,6 +108,31 @@ class AppProviders extends StatelessWidget {
           ),
           ChangeNotifierProvider<AlertsStore>(
             create: (ctx) => AlertsStore(ctx.read<PrefsStore>())..load(),
+          ),
+          ChangeNotifierProvider<OnboardingFlag>(
+            create: (ctx) => OnboardingFlag(ctx.read<PrefsStore>())..load(),
+          ),
+          // Last, so it can reach every store it clears on logout.
+          ChangeNotifierProvider<SessionService>(
+            lazy: false,
+            create: (ctx) {
+              final cache = ctx.read<CacheStore>();
+              final watchlist = ctx.read<WatchlistStore>();
+              final alerts = ctx.read<AlertsStore>();
+              final recents = ctx.read<RecentStore>();
+              final socket = ctx.read<SocketService>();
+              return SessionService(
+                auth: ctx.read<AuthService>(),
+                api: ctx.read<ApiClient>(),
+                onLoggedOut: () async {
+                  socket.disconnect();
+                  watchlist.clearAll();
+                  alerts.clearAll();
+                  recents.clearAll();
+                  await cache.clear();
+                },
+              );
+            },
           ),
         ],
         child: SocketLifecycle(child: child),
