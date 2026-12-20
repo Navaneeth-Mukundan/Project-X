@@ -59,7 +59,7 @@ Widget _app(
   cache: cache ?? InMemoryCacheStore(),
   prefs: prefs ?? InMemoryPrefs(),
   socket: socket ?? MockSocketService(tickEvery: null),
-  child: ProjectXApp(initialLocation: at),
+  child: KyroApp(initialLocation: at),
 );
 
 Future<void> _settle(WidgetTester t) async {
@@ -455,7 +455,7 @@ void main() {
         auth.verifiedOnServer = true;
         await _tap(t, "I've verified");
         // A new account goes on to the first-time setup.
-        expect(find.text('Welcome to Project X'), findsOneWidget);
+        expect(find.text('Welcome to Kyro'), findsOneWidget);
         await _tap(t, 'Skip');
         expect(find.text('Your stocks today'), findsOneWidget);
       },
@@ -489,7 +489,7 @@ void main() {
       await _tap(t, 'I accept the Terms and the Privacy Policy');
       await _tap(t, 'Create account');
       await _tap(t, 'Skip for now');
-      expect(find.text('Welcome to Project X'), findsOneWidget);
+      expect(find.text('Welcome to Kyro'), findsOneWidget);
       await _tap(t, 'Skip');
       expect(find.text('Your stocks today'), findsOneWidget);
       expect(auth.user?.emailVerified, isFalse);
@@ -555,7 +555,7 @@ void main() {
       await _tap(t, 'Create account');
       await _tap(t, 'Skip for now');
 
-      expect(find.text('Welcome to Project X'), findsOneWidget);
+      expect(find.text('Welcome to Kyro'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Sam Patel'), findsOneWidget);
       expect(find.text('Just starting'), findsOneWidget);
       expect(
@@ -577,7 +577,7 @@ void main() {
       await t.pumpWidget(_app(Routes.login, auth: auth, prefs: done()));
       await _settle(t);
       await _tap(t, 'Continue with Google');
-      expect(find.text('Welcome to Project X'), findsOneWidget);
+      expect(find.text('Welcome to Kyro'), findsOneWidget);
       await _tap(t, 'Skip');
       expect(
         find.text('Please accept the Terms and Privacy Policy to continue'),
@@ -597,7 +597,7 @@ void main() {
       cache: InMemoryCacheStore(),
       prefs: InMemoryPrefs(),
       socket: MockSocketService(tickEvery: null),
-      child: ProjectXApp(initialLocation: at),
+      child: KyroApp(initialLocation: at),
     );
 
     testWidgets('force update replaces the app, with an Update button', (

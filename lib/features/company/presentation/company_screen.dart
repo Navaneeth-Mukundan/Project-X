@@ -343,7 +343,7 @@ class _TrustNote extends StatelessWidget {
             child: Text(
               'Numbers come from NSE and company filings, delayed ${company.meta.dataDelay}. '
               'Updated ${formatTimeIst(company.meta.generatedAt)}. '
-              'Project X explains companies. It is not investment advice.',
+              'Kyro explains companies. It is not investment advice.',
               style: XText.caption,
             ),
           ),

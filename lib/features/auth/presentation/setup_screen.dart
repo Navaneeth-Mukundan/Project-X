@@ -39,7 +39,7 @@ class _SetupViewState extends State<_SetupView> {
   Widget build(BuildContext context) {
     final c = context.watch<SetupController>();
     return AuthScaffold(
-      title: 'Welcome to Project X',
+      title: 'Welcome to Kyro',
       line: 'Two quick things. You can skip both.',
       children: [
         Text('What should we call you?', style: XText.label.copyWith(color: XColors.textMuted)),

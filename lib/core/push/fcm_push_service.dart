@@ -13,7 +13,7 @@ import 'push_service.dart';
 /// - foreground: FCM draws nothing, so we draw the notification ourselves on the
 ///   right channel. Tapping it comes back through [opened].
 ///
-/// The `link` lives in the message `data`: `{"link": "projectx://company/INFY"}`.
+/// The `link` lives in the message `data`: `{"link": "kyro://company/INFY"}`.
 class FcmPushService implements PushService {
   FcmPushService({FirebaseMessaging? messaging, FlutterLocalNotificationsPlugin? local})
       : _fcm = messaging ?? FirebaseMessaging.instance,

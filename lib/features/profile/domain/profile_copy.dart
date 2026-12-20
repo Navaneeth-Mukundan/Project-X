@@ -7,7 +7,7 @@ class FaqItem {
 const faqItems = [
   FaqItem(
     'Why are prices 15 minutes late?',
-    'Live prices cost money, so Project X shows prices that are delayed by 15 minutes. '
+    'Live prices cost money, so Kyro shows prices that are delayed by 15 minutes. '
         'Every price says so and shows when it was last updated. Alerts can be up to 15 minutes late for the same reason.',
   ),
   FaqItem(
@@ -21,12 +21,12 @@ const faqItems = [
         'A flag is a prompt to read more. It is not a verdict on the company.',
   ),
   FaqItem(
-    'Does Project X tell me what to buy or sell?',
-    'No. Project X explains companies in plain words. It does not give investment advice.',
+    'Does Kyro tell me what to buy or sell?',
+    'No. Kyro explains companies in plain words. It does not give investment advice.',
   ),
   FaqItem(
     'Why did I not get a notification?',
-    'Check that notifications are on for Project X in your phone settings, and that the kind you want is on under Profile, '
+    'Check that notifications are on for Kyro in your phone settings, and that the kind you want is on under Profile, '
         'then Notifications. Alerts and pushes also need a verified email, and quiet hours hold them back.',
   ),
   FaqItem(
@@ -43,5 +43,5 @@ const dataExplainer = [
 ];
 
 const disclaimerText =
-    'Project X explains companies. It doesn\'t tell you what to buy or sell. Not investment advice. '
+    'Kyro explains companies. It doesn\'t tell you what to buy or sell. Not investment advice. '
     'Numbers come from public filings and market data and may be late or wrong. Check the source before you decide anything.';

@@ -28,7 +28,7 @@ Widget _app(String at, MockSocketService socket, {PrefsStore? prefs}) => AppProv
       cache: InMemoryCacheStore(),
       prefs: prefs ?? InMemoryPrefs(),
       socket: socket,
-      child: ProjectXApp(initialLocation: at),
+      child: KyroApp(initialLocation: at),
     );
 
 void main() {

@@ -124,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _share(BuildContext context) async {
     final store = context.read<AppGate>().storeUrl;
     await context.read<ExternalActions>().share(
-          'Project X explains Indian stocks in plain words, with the source and time on every number. '
+          'Kyro explains Indian stocks in plain words, with the source and time on every number. '
           '${store.isEmpty ? AppLinks.playStore : store}',
         );
   }

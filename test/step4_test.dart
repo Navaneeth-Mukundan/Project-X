@@ -28,7 +28,7 @@ Widget _router({String at = '/home', CacheStore? cache, MockSettings? settings, 
       prefs: prefs ?? InMemoryPrefs(),
       settings: settings,
       socket: MockSocketService(tickEvery: null),
-      child: ProjectXApp(initialLocation: at),
+      child: KyroApp(initialLocation: at),
     );
 
 PrefsStore _starred(List<String> symbols) => InMemoryPrefs()..write('watchlist_symbols', jsonEncode(symbols));

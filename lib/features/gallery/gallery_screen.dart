@@ -60,7 +60,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
             const Expanded(child: Text('Widget gallery', style: XText.h1)),
           ]),
           const SizedBox(height: XSpace.s4),
-          const Text('Every Project X component, on sample data.', style: XText.body),
+          const Text('Every Kyro component, on sample data.', style: XText.body),
           const SizedBox(height: XSpace.s16),
 
           _section('Company screen (mock data)'),

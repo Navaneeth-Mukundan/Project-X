@@ -20,7 +20,7 @@ enum PushChannel {
 
 /// Push notifications behind an interface (Firebase Messaging in the app, a
 /// fake in tests). Every notification that opens the app arrives as a link
-/// like `projectx://company/INFY`.
+/// like `kyro://company/INFY`.
 abstract class PushService {
   /// Sets up channels and listeners. Never asks for permission.
   Future<void> init();

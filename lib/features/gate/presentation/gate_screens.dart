@@ -53,7 +53,7 @@ class UpdateScreen extends StatelessWidget {
     return _Stop(
       icon: LucideIcons.download,
       title: 'A new version is ready',
-      line: 'Update Project X to keep going. Your watchlist and alerts stay as they are.',
+      line: 'Update Kyro to keep going. Your watchlist and alerts stay as they are.',
       action: XButton(
         label: 'Update',
         onPressed: gate.storeUrl.isEmpty ? null : () => launchUrl(Uri.parse(gate.storeUrl), mode: LaunchMode.externalApplication),
@@ -73,7 +73,7 @@ class MaintenanceScreen extends StatelessWidget {
     return _Stop(
       icon: LucideIcons.wrench,
       title: 'Back in a few minutes',
-      line: gate.maintenanceMessage.isEmpty ? 'We are making Project X better. Please check back shortly.' : gate.maintenanceMessage,
+      line: gate.maintenanceMessage.isEmpty ? 'We are making Kyro better. Please check back shortly.' : gate.maintenanceMessage,
       action: XButton(label: 'Try again', kind: XButtonKind.secondary, onPressed: gate.refresh),
       footer: at == null ? null : 'Last updated ${formatTimeIst(at)}',
     );

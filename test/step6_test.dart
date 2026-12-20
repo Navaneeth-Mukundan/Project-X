@@ -60,7 +60,7 @@ class _Rig {
         cache: InMemoryCacheStore(),
         prefs: prefs,
         socket: MockSocketService(tickEvery: null),
-        child: ProjectXApp(initialLocation: at),
+        child: KyroApp(initialLocation: at),
       );
 }
 
@@ -82,19 +82,19 @@ void main() {
 
   group('deep links', () {
     test('company and alerts map to routes; anything else is refused', () {
-      expect(routeForLink('projectx://company/INFY'), '/company/INFY');
-      expect(routeForLink('projectx://company/infy'), '/company/INFY');
-      expect(routeForLink('projectx://company/BSE:500325'), '/company/BSE%3A500325');
-      expect(routeForLink('projectx://alerts'), '/alerts');
-      expect(routeForLink('projectx://company'), isNull);
-      expect(routeForLink('projectx://company/../x y'), isNull);
+      expect(routeForLink('kyro://company/INFY'), '/company/INFY');
+      expect(routeForLink('kyro://company/infy'), '/company/INFY');
+      expect(routeForLink('kyro://company/BSE:500325'), '/company/BSE%3A500325');
+      expect(routeForLink('kyro://alerts'), '/alerts');
+      expect(routeForLink('kyro://company'), isNull);
+      expect(routeForLink('kyro://company/../x y'), isNull);
       expect(routeForLink('https://evil.example/company/INFY'), isNull);
-      expect(routeForLink('projectx://settings'), isNull);
+      expect(routeForLink('kyro://settings'), isNull);
     });
 
     testWidgets('killed: a link that arrives on the splash opens once the app is ready', (t) async {
       _phone(t);
-      final rig = _Rig()..links.submit('projectx://company/INFY');
+      final rig = _Rig()..links.submit('kyro://company/INFY');
       await t.pumpWidget(rig.app('/splash'));
       await _settle(t);
       expect(find.text('NSE · INFY'), findsOneWidget);
@@ -103,7 +103,7 @@ void main() {
 
     testWidgets('killed: the push that launched the app is opened', (t) async {
       _phone(t);
-      final push = FakePushService()..initial = 'projectx://alerts';
+      final push = FakePushService()..initial = 'kyro://alerts';
       final rig = _Rig(push: push);
       await t.pumpWidget(rig.app('/splash'));
       await _settle(t);
@@ -116,10 +116,10 @@ void main() {
       final rig = _Rig(push: push);
       await t.pumpWidget(rig.app('/profile'));
       await _settle(t);
-      push.tap('projectx://company/TSTM');
+      push.tap('kyro://company/TSTM');
       await _settle(t);
       expect(find.text('NSE · TSTM'), findsOneWidget);
-      push.tap('projectx://alerts');
+      push.tap('kyro://alerts');
       await _settle(t);
       expect(find.text('0 of 20 alerts set'), findsOneWidget);
     });
@@ -129,7 +129,7 @@ void main() {
       final rig = _Rig(user: null);
       await t.pumpWidget(rig.app('/login'));
       await _settle(t);
-      rig.links.submit('projectx://company/INFY');
+      rig.links.submit('kyro://company/INFY');
       await _settle(t);
       expect(rig.links.pending, isNull);
       expect(find.text('NSE · INFY'), findsNothing);
@@ -201,7 +201,7 @@ void main() {
     });
 
     test('tapped notifications become deep links', () async {
-      final push = FakePushService(current: PushPermission.granted)..initial = 'projectx://alerts';
+      final push = FakePushService(current: PushPermission.granted)..initial = 'kyro://alerts';
       final links = DeepLinks();
       final c = PushCoordinator(
         push: push,
@@ -213,7 +213,7 @@ void main() {
       );
       await c.start();
       expect(links.take(), '/alerts');
-      push.tap('projectx://company/INFY');
+      push.tap('kyro://company/INFY');
       await Future<void>.delayed(Duration.zero);
       expect(links.take(), '/company/INFY');
       c.dispose();
@@ -307,7 +307,7 @@ void main() {
       await _tap(t, 'Rate the app');
       expect(rig.actions.opened.single, 'https://example.com/store'); // the gate's store_url
       await _tap(t, 'Share the app');
-      expect(rig.actions.shared.single, contains('Project X'));
+      expect(rig.actions.shared.single, contains('Kyro'));
 
       await _tap(t, 'About');
       expect(find.text('Open source licenses'), findsOneWidget);
@@ -386,7 +386,7 @@ void main() {
       await _settle(t);
       await _tap(t, '1M');
       expect(_read<SettingsStore>(t).preferences.chartRange.label, '1M');
-      rig.links.submit('projectx://company/INFY');
+      rig.links.submit('kyro://company/INFY');
       await _settle(t);
       expect(find.text('NSE · INFY'), findsOneWidget);
       final pill = t.widget<Semantics>(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Range 1M').first);

@@ -22,7 +22,7 @@ const _cards = [
 ];
 
 const disclaimer =
-    "Project X explains companies. It doesn't tell you what to buy or sell. Not investment advice.";
+    "Kyro explains companies. It doesn't tell you what to buy or sell. Not investment advice.";
 
 class OnboardingController extends ChangeNotifier {
   OnboardingController(this.pages);

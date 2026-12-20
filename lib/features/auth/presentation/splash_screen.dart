@@ -16,7 +16,7 @@ class SplashScreen extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(LucideIcons.chartNoAxesCombined, size: XIcon.xl, color: XColors.text),
             const SizedBox(height: XSpace.s12),
-            Text('Project X', style: XText.h1),
+            Text('Kyro', style: XText.h1),
             const SizedBox(height: XSpace.s4),
             Text('Stocks, explained', style: XText.body.copyWith(color: XColors.textMuted)),
           ]),

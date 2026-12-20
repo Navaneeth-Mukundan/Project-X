@@ -1,4 +1,4 @@
-# Project X: App plan v1
+# Kyro: App plan v1
 
 Flutter app · Node.js + MongoDB backend · Dark, professional, picture-first.
 Companion files: `API_CONTRACT.md` (backend rulebook), `docs/mock/INFY.json` (sample data).
@@ -117,7 +117,7 @@ Every screen handles **5 states**: loading (skeleton), data, empty, error (retry
   1. "Any Indian stock, understood in 30 seconds"
   2. "Real numbers. Source and time on every one."
   3. "Red flags you'd never find yourself"
-- **Disclaimer card** (must tap "I understand"): "Project X explains companies. It doesn't tell you what to buy or sell. Not investment advice."
+- **Disclaimer card** (must tap "I understand"): "Kyro explains companies. It doesn't tell you what to buy or sell. Not investment advice."
 - Skip button on cards 1–3, not on the disclaimer
 
 ### M3 · Auth (sign up and log in are the same flow)
@@ -188,7 +188,7 @@ Same layout as the mockup:
 ### M9 · Notifications (no screen, a system)
 - FCM token saved to backend on login + on token refresh, removed on logout
 - Push types: price alert · red flag · results out · (later) weekly summary
-- Every push deep-links to the exact screen: `projectx://company/INFY` or `projectx://alerts`
+- Every push deep-links to the exact screen: `kyro://company/INFY` or `kyro://alerts`
 - Max 3 non-alert pushes a week. Never "go Pro" spam
 - Android notification channels: Alerts (high) · Updates (normal) so users can mute one
 
@@ -354,7 +354,7 @@ Line height 1.4–1.5 for body, 1.1 for display.
 /company/:symbol              (+ sheets: health/:key, flag/:key, alert/new)
 /learn/:term                  (sheet)
 ```
-Deep links: `projectx://company/INFY`, `projectx://alerts`, and https app links later.
+Deep links: `kyro://company/INFY`, `kyro://alerts`, and https app links later.
 
 ---
 

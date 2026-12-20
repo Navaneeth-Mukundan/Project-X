@@ -1,9 +1,9 @@
-# Project X: API contract v1
+# Kyro: API contract v1
 
 The rulebook between the Flutter app and the Node backend.
 The app only ever talks to our backend, never to TrueData or any vendor.
 
-Base URL: `https://api.projectx.app/v1` (placeholder)
+Base URL: `https://api.kyro.app/v1` (placeholder)
 All responses are JSON. All times are ISO 8601 in UTC; the app shows them in IST.
 
 ---
@@ -215,7 +215,7 @@ Line chart only in v1: just close prices (`c`). Candles come in v2 for Pro.
 Response includes `"id"`. The backend checks alerts every time prices refresh and sends a push (FCM).
 
 **Step 4 (local only):** alerts and the watchlist are saved on the phone (Hive) and nothing above is called yet. The app limits itself to 20 not-yet-fired alerts (on or off). A fired alert moves to History with `firedAt` (and an optional `firedNote`). Step 7 replaces the local store with these endpoints.
-The notification opens the exact company screen (deep link `projectx://company/INFY`).
+The notification opens the exact company screen (deep link `kyro://company/INFY`).
 
 ### 10. Auth
 
@@ -313,4 +313,4 @@ Candles · portfolio / broker sync · screeners · Pro tier
 | `GET /glossary` | → `{ "terms": [ { "key", "term", "aliases": [], "meaning", "example", "where" } ] }`. Sample: `docs/mock/glossary.json` |
 | `POST /feedback` | support: `{ "type": "support", "message", "email", "appVersion" }`; wrong data: `{ "type": "wrongData", "symbol", "screen", "metric", "message", "appVersion" }` → `{ "id" }`. 422 `fields.message` if a support message is empty |
 
-Push messages carry `data.link` (`projectx://company/INFY` or `projectx://alerts`) and optionally `data.channel` (`alerts` | `updates`). See `PUSH_TESTING.md`.
+Push messages carry `data.link` (`kyro://company/INFY` or `kyro://alerts`) and optionally `data.channel` (`alerts` | `updates`). See `PUSH_TESTING.md`.

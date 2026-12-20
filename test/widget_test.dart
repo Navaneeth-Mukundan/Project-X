@@ -32,7 +32,7 @@ Widget _router({String at = '/home', CacheStore? cache, MockSettings? settings, 
       prefs: prefs ?? InMemoryPrefs(),
       settings: settings,
       socket: MockSocketService(tickEvery: null),
-      child: ProjectXApp(initialLocation: at),
+      child: KyroApp(initialLocation: at),
     );
 
 void _phone(WidgetTester t, {double scale = 1}) {

@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="project_x"
+        android:label="Kyro"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -27,13 +27,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- projectx://company/INFY and projectx://alerts. The app routes these
+            <!-- kyro://company/INFY and kyro://alerts. The app routes these
                  itself (DeepLinks), so Flutter's built-in deep linking is off below. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="projectx"/>
+                <data android:scheme="kyro"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

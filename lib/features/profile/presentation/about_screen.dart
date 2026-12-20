@@ -75,7 +75,7 @@ class _AboutScreenState extends State<AboutScreen> {
               title: 'Open source licenses',
               onTap: () => showLicensePage(
                 context: context,
-                applicationName: 'Project X',
+                applicationName: 'Kyro',
                 applicationVersion: _version,
                 useRootNavigator: true,
               ),

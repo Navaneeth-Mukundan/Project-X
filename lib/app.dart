@@ -13,15 +13,15 @@ import 'core/router/app_router.dart';
 import 'core/router/routes.dart';
 import 'core/theme/theme.dart';
 
-class ProjectXApp extends StatefulWidget {
-  const ProjectXApp({super.key, this.initialLocation = Routes.splash});
+class KyroApp extends StatefulWidget {
+  const KyroApp({super.key, this.initialLocation = Routes.splash});
   final String initialLocation;
 
   @override
-  State<ProjectXApp> createState() => _ProjectXAppState();
+  State<KyroApp> createState() => _KyroAppState();
 }
 
-class _ProjectXAppState extends State<ProjectXApp> {
+class _KyroAppState extends State<KyroApp> {
   // Built once: rebuilding the router would reset navigation.
   late final AuthService _auth = context.read<AuthService>();
   late final OnboardingFlag _onboarding = context.read<OnboardingFlag>();
@@ -39,7 +39,7 @@ class _ProjectXAppState extends State<ProjectXApp> {
   @override
   void initState() {
     super.initState();
-    // A deep link (a tapped push, or projectx://… from the system) waits until
+    // A deep link (a tapped push, or kyro://… from the system) waits until
     // the person is signed in and past the startup screens, then opens.
     for (final l in [_links, _auth, _gate, _onboarding, _router.routerDelegate]) {
       l.addListener(_tryOpenLink);
@@ -83,7 +83,7 @@ class _ProjectXAppState extends State<ProjectXApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Project X',
+        title: 'Kyro',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         darkTheme: buildTheme(),

@@ -34,5 +34,5 @@ Future<void> main() async {
     push = FakePushService();
   }
   final links = DeepLinks()..listenToSystem();
-  runApp(AppProviders(auth: auth, gate: gate, push: push, links: links, child: const ProjectXApp()));
+  runApp(AppProviders(auth: auth, gate: gate, push: push, links: links, child: const KyroApp()));
 }

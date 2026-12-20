@@ -3,12 +3,12 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'routes.dart';
 
-/// `projectx://company/INFY` → `/company/INFY`, `projectx://alerts` → `/alerts`.
+/// `kyro://company/INFY` → `/company/INFY`, `kyro://alerts` → `/alerts`.
 /// Anything else (another scheme, an unknown host, a odd symbol) is null, so a
 /// bad link can never open a screen that does not exist.
 String? routeForLink(String link) {
   final u = Uri.tryParse(link.trim());
-  if (u == null || u.scheme != 'projectx') return null;
+  if (u == null || u.scheme != 'kyro') return null;
   switch (u.host) {
     case 'alerts':
       return Routes.alerts;
@@ -53,7 +53,7 @@ class DeepLinks extends ChangeNotifier {
 
   StreamSubscription<Uri>? _sub;
 
-  /// Listens to links the system hands us (a tap on projectx://… anywhere).
+  /// Listens to links the system hands us (a tap on kyro://… anywhere).
   /// Safe to call on platforms without support: it just does nothing.
   Future<void> listenToSystem() async {
     try {

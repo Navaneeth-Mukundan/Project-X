@@ -72,9 +72,9 @@ GoRouter buildRouter({
     initialLocation: initialLocation,
     refreshListenable: Listenable.merge([auth, onboarding, gate]),
     redirect: (_, state) {
-      // Android can hand a projectx:// link straight to the router (warm
+      // Android can hand a kyro:// link straight to the router (warm
       // start). It is not a screen: pass it to DeepLinks and stay where we are.
-      if (state.uri.scheme == 'projectx') {
+      if (state.uri.scheme == 'kyro') {
         onLink?.call(state.uri.toString());
         final here = router.routerDelegate.currentConfiguration.uri.path;
         return here.isEmpty || here == '/' ? Routes.splash : here;

@@ -38,7 +38,7 @@ class NotificationsScreen extends StatelessWidget {
           XNote(
             icon: LucideIcons.bellOff,
             text: push.permission == PushPermission.denied
-                ? 'Notifications are off for Project X on this phone. Turn them on in your phone settings, or try allowing them here.'
+                ? 'Notifications are off for Kyro on this phone. Turn them on in your phone settings, or try allowing them here.'
                 : 'Allow notifications to hear about your alerts and red flags.',
             actionLabel: 'Allow notifications',
             onAction: push.requestPermission,
@@ -59,7 +59,7 @@ class NotificationsScreen extends StatelessWidget {
               (v) => update(n.copyWith(redFlags: v))),
           _toggle('Results out', 'When a company you follow files quarterly results', n.results,
               (v) => update(n.copyWith(results: v))),
-          _toggle('Updates', 'News about Project X. At most 3 a week', n.updates,
+          _toggle('Updates', 'News about Kyro. At most 3 a week', n.updates,
               (v) => update(n.copyWith(updates: v))),
         ]),
         const SizedBox(height: XSpace.s20),

@@ -4,8 +4,8 @@ Every push opens a screen through a **link** in the message `data`:
 
 | link | opens |
 |---|---|
-| `projectx://company/INFY` | the INFY company screen, on top of whatever tab is open |
-| `projectx://alerts` | the Alerts tab |
+| `kyro://company/INFY` | the INFY company screen, on top of whatever tab is open |
+| `kyro://alerts` | the Alerts tab |
 
 Anything else is ignored. The link goes in the `link` data key. Two optional keys:
 `channel` = `alerts` (high importance) or `updates` (default, used when missing).
@@ -20,7 +20,7 @@ Anything else is ignored. The link goes in the `link` data key. Two optional key
 1. Firebase console → your project → **Engage → Messaging → Create your first campaign → Firebase Notification messages**.
 2. Enter a title and text, then click **Send test message**, paste the token, **Test**.
 3. For the deep link, use the full campaign instead (a test send may not carry custom data): in step **Additional options** (the last step before Review) set
-   - **Custom data**: key `link`, value `projectx://company/INFY`
+   - **Custom data**: key `link`, value `kyro://company/INFY`
    - **Android Notification Channel**: `alerts`
    and target the app (or a user segment containing your device).
 
@@ -33,11 +33,11 @@ Anything else is ignored. The link goes in the `link` data key. Two optional key
 
 ## Without Firebase: test the link itself
 ```
-adb shell am start -a android.intent.action.VIEW -d "projectx://company/INFY" com.grammers.projectx
-adb shell am start -a android.intent.action.VIEW -d "projectx://alerts" com.grammers.projectx
+adb shell am start -a android.intent.action.VIEW -d "kyro://company/INFY" com.grammers.projectx
+adb shell am start -a android.intent.action.VIEW -d "kyro://alerts" com.grammers.projectx
 ```
 
 ## Android channels
 Two channels exist after first start: **Alerts** (high) and **Updates** (normal). Long-press the notification, or
-Settings → Apps → Project X → Notifications to see them. Pushes that Android draws while the app is closed use the
+Settings → Apps → Kyro → Notifications to see them. Pushes that Android draws while the app is closed use the
 channel named in the message, or `updates` when none is named.
