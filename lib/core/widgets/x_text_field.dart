@@ -17,6 +17,13 @@ class XTextField extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.semanticLabel,
+    this.obscureText = false,
+    this.suffix,
+    this.textInputAction,
+    this.onSubmitted,
+    this.autofillHints,
+    this.enabled = true,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final TextEditingController controller;
@@ -27,6 +34,13 @@ class XTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final String? semanticLabel;
+  final bool obscureText;
+  final Widget? suffix;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final Iterable<String>? autofillHints;
+  final bool enabled;
+  final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -51,6 +65,14 @@ class XTextField extends StatelessWidget {
                   controller: controller,
                   onChanged: onChanged,
                   keyboardType: keyboardType,
+                  obscureText: obscureText,
+                  enabled: enabled,
+                  textInputAction: textInputAction,
+                  onSubmitted: onSubmitted,
+                  autofillHints: autofillHints,
+                  textCapitalization: textCapitalization,
+                  enableSuggestions: !obscureText,
+                  autocorrect: !obscureText,
                   inputFormatters: inputFormatters,
                   style: XText.bodyL.copyWith(color: XColors.text),
                   cursorColor: XColors.info,
@@ -64,6 +86,7 @@ class XTextField extends StatelessWidget {
                 ),
               ),
             ),
+            ?suffix,
           ]),
         ),
         if (errorText != null)
