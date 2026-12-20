@@ -298,3 +298,19 @@ Every number is still a `Metric` with `source` and `asOf`. Prices stay delayed 1
 
 ## Not in v1 (on purpose)
 Candles · portfolio / broker sync · screeners · Pro tier
+
+---
+
+## Profile, push and glossary endpoints (step 6, mocked in the app)
+
+| call | body → response |
+|---|---|
+| `GET /me` | → `{ "id", "prefs": { "priceAlerts", "redFlags", "results", "updates": bool, "quietFrom": "22:00"\|null, "quietTo": "07:00"\|null } }` (quiet hours in IST) |
+| `PATCH /me` | `{ "prefs": { …any of the above… } }` → same as GET |
+| `DELETE /me` | 204. Deletes the user, watchlist, alerts and devices. The app re-authenticates first, then deletes the Firebase account |
+| `POST /devices` | `{ "token": "<FCM token>", "platform": "android" }` → 204. Sent after login (verified email only) and on every token refresh |
+| `DELETE /devices` | `{ "token": "…" }` → 204. Sent on log out and before account deletion |
+| `GET /glossary` | → `{ "terms": [ { "key", "term", "aliases": [], "meaning", "example", "where" } ] }`. Sample: `docs/mock/glossary.json` |
+| `POST /feedback` | support: `{ "type": "support", "message", "email", "appVersion" }`; wrong data: `{ "type": "wrongData", "symbol", "screen", "metric", "message", "appVersion" }` → `{ "id" }`. 422 `fields.message` if a support message is empty |
+
+Push messages carry `data.link` (`projectx://company/INFY` or `projectx://alerts`) and optionally `data.channel` (`alerts` | `updates`). See `PUSH_TESTING.md`.
