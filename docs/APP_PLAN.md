@@ -109,8 +109,8 @@ Every screen handles **5 states**: loading (skeleton), data, empty, error (retry
 - **Splash**: logo on `bg` color, max 1.5 s
 - Checks, in order: force update (remote config min version) → maintenance flag → first launch? → logged in?
 - Routes to: Update screen · Maintenance screen · Onboarding · Login · Home
-- **Update screen**: "A new version is ready" + Update button (store link)
-- **Maintenance screen**: "Back in a few minutes" + last updated time
+- **Update screen**: "A new version is ready" + Update button (store link). Firebase Remote Config: `min_app_version` (installed version below it forces this screen), `store_url`
+- **Maintenance screen**: "Back in a few minutes" + last updated time. Remote Config: `maintenance_mode` (bool), `maintenance_message`. Defaults are in `remoteconfig.template.json` (deploy with `firebase deploy --only remoteconfig`). A failed or slow fetch (over 1.5 s) never blocks the app
 
 ### M2 · Onboarding (first launch only)
 - 3 swipe cards, each one picture + one line:
