@@ -31,7 +31,7 @@ class XSegmented<T> extends StatelessWidget {
               child: AnimatedContainer(
                 duration: XMotion.press,
                 constraints: const BoxConstraints(minHeight: XSpace.minTouch),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: XSpace.s12),
                 decoration: BoxDecoration(
                   color: e.key == selected ? XColors.surface3 : XColors.surface,
                   borderRadius: BorderRadius.circular(XRadius.chip),

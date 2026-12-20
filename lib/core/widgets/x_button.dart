@@ -59,7 +59,7 @@ class XButton extends StatelessWidget {
                       child: Text(label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: XText.bodyL.copyWith(color: fg, fontSize: 16, fontWeight: FontWeight.w600)),
+                          style: XText.button.copyWith(color: fg)),
                     ),
                   ],
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 
 /// bg color, safe area, and a slot for the offline banner on top.
 class XScaffold extends StatelessWidget {
@@ -41,11 +43,11 @@ class OfflineBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         color: XColors.surface2,
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: XSpace.s8, horizontal: XSpace.s16),
         child: const Text(
           "You're offline. Showing saved data.",
           textAlign: TextAlign.center,
-          style: TextStyle(color: XColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w500),
+          style: XText.label,
         ),
       );
 }

@@ -4,6 +4,7 @@ import '../../shared/models/metric.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
 import '../utils/formatters.dart';
+import '../theme/spacing.dart';
 
 /// Renders a [Metric]'s display string with tabular figures. Null value → "—".
 class MetricText extends StatelessWidget {
@@ -55,7 +56,7 @@ class StaleBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: XSpace.s10),
         color: XColors.watchBg,
         child: Row(children: [
           const Icon(LucideIcons.clock, size: 16, color: XColors.watch),

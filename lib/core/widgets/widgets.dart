@@ -15,3 +15,8 @@ export 'x_spinner.dart';
 export 'stock_row.dart';
 export 'x_segmented.dart';
 export 'x_text_field.dart';
+export 'screen_header.dart';
+export 'x_chip.dart';
+export 'x_note.dart';
+export 'x_swipe_to_delete.dart';
+export 'x_text_button.dart';

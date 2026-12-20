@@ -38,7 +38,7 @@ class StockRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: XSpace.s10),
             child: Row(children: [
               Expanded(
                 flex: 3,
@@ -55,7 +55,7 @@ class StockRow extends StatelessWidget {
                   Text(name, style: XText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                   if (whyMovedSay != null && whyMovedSay!.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: XSpace.s2),
                       child: Text(whyMovedSay!,
                           style: XText.label.copyWith(color: XColors.info),
                           maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -72,8 +72,8 @@ class StockRow extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: price == null
-                        ? Text('—', style: XText.bodyL.copyWith(fontFamily: 'SpaceGrotesk', color: XColors.textMuted))
-                        : MetricText(price!, style: XText.bodyL.copyWith(fontFamily: 'SpaceGrotesk')),
+                        ? Text('—', style: XText.price.copyWith(color: XColors.textMuted))
+                        : MetricText(price!, style: XText.price),
                   ),
                   PriceChange(pct: changePct),
                 ]),

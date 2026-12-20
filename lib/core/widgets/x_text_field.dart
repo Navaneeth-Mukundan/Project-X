@@ -57,7 +57,7 @@ class XTextField extends StatelessWidget {
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     isCollapsed: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(vertical: XSpace.s14),
                     hintText: hint,
                     hintStyle: XText.bodyL.copyWith(color: XColors.textMuted),
                   ),
@@ -68,7 +68,7 @@ class XTextField extends StatelessWidget {
         ),
         if (errorText != null)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: XSpace.s6),
             child: Text(errorText!, style: XText.label.copyWith(color: XColors.bad)),
           ),
       ]);

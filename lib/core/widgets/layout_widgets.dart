@@ -4,6 +4,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
+import '../network/api_error.dart';
 import 'x_button.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -49,18 +50,29 @@ class XSkeleton extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.message, this.actionLabel, this.onAction});
+  const EmptyState({
+    super.key,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.icon = LucideIcons.inbox,
+  });
   final String message;
+  final IconData icon;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => _Centered(
-        icon: LucideIcons.inbox, message: message, actionLabel: actionLabel, onAction: onAction);
+        icon: icon, message: message, actionLabel: actionLabel, onAction: onAction);
 }
 
 class ErrorState extends StatelessWidget {
   const ErrorState({super.key, this.message = 'Something went wrong. Please try again.', this.onRetry});
+
+  /// Message in plain words for whatever was thrown.
+  ErrorState.fromError(Object? error, {super.key, this.onRetry}) : message = AppException.from(error).userMessage;
+
   final String message;
   final VoidCallback? onRetry;
 

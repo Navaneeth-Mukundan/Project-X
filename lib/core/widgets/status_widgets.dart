@@ -13,7 +13,7 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: XSpace.s10, vertical: XSpace.s4),
         decoration: BoxDecoration(color: status.bg, borderRadius: XRadius.pillR),
         child: Text(text ?? status.word,
             style: XText.caption.copyWith(color: status.fg, fontWeight: FontWeight.w600)),

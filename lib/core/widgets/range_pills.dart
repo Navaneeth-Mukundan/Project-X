@@ -28,7 +28,7 @@ class RangePills extends StatelessWidget {
                   child: Center(
                     child: AnimatedContainer(
                       duration: XMotion.press,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: XSpace.s14, vertical: XSpace.s6),
                       decoration: BoxDecoration(
                         color: r == selected ? XColors.surface2 : Colors.transparent,
                         borderRadius: BorderRadius.circular(XRadius.chip),

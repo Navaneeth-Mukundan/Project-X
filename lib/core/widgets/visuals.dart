@@ -103,7 +103,7 @@ class StreakDots extends StatelessWidget {
           for (final paid in streak)
             Container(
               width: 12, height: 12,
-              margin: const EdgeInsets.only(right: 8),
+              margin: const EdgeInsets.only(right: XSpace.s8),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: paid ? status.fg : Colors.transparent,

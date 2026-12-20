@@ -46,7 +46,7 @@ class HealthCardTile extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: XSpace.s6),
                   child: Text(title, style: XText.label),
                 )),
                 const SizedBox(width: 8),
