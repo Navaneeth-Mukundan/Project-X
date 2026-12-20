@@ -15,6 +15,13 @@ class WatchlistStore extends ChangeNotifier {
   int get length => _symbols.length;
   bool contains(String symbol) => _symbols.contains(symbol.toUpperCase());
 
+  /// Log out: forget every starred stock on this phone.
+  void clearAll() {
+    _symbols.clear();
+    _prefs.remove(_key);
+    notifyListeners();
+  }
+
   Future<void> load() async {
     try {
       final s = await _prefs.read(_key);

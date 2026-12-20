@@ -38,6 +38,15 @@ class RecentStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Log out: forget searches and recently viewed on this phone.
+  void clearAll() {
+    searches = [];
+    viewed = [];
+    _prefs.remove(_kSearches);
+    _prefs.remove(_kViewed);
+    notifyListeners();
+  }
+
   void addSearch(String q) {
     final t = q.trim();
     if (t.length < 2) return;

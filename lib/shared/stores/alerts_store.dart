@@ -139,7 +139,7 @@ class AlertsStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Dev gallery only.
+  /// Log out, and the dev gallery.
   void clearAll() {
     _all = [];
     _historySeenAt = null;
