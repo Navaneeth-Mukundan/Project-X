@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../core/network/api_error.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/theme/typography.dart';
@@ -97,11 +96,7 @@ class _CompanyViewState extends State<_CompanyView> {
       if (c.isNotFound) {
         return EmptyState(message: "No company found for '$_sym'. Try the NSE symbol.");
       }
-      final e = c.error;
-      return ErrorState(
-        message: e is AppException ? e.userMessage : 'Something went wrong. Please try again.',
-        onRetry: c.retry,
-      );
+      return ErrorState.fromError(c.error, onRetry: c.retry);
     }
     // Loading: the real layout on placeholder data, shimmering.
     return IgnorePointer(
@@ -139,7 +134,7 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 8, XSpace.screenPad, 8),
+        padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s8, XSpace.screenPad, XSpace.s8),
         child: Row(children: [
           XIconButton(icon: LucideIcons.arrowLeft, semanticLabel: 'Back', onPressed: onBack),
           Expanded(
@@ -174,7 +169,7 @@ class _Content extends StatelessWidget {
     final gap = const SizedBox(height: XSpace.cardGap);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 8, XSpace.screenPad, XSpace.s32),
+      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s8, XSpace.screenPad, XSpace.s32),
       children: [
         // 2. Name, sector, cap size
         Text(c.name, style: XText.h1),
@@ -208,7 +203,7 @@ class _Content extends StatelessWidget {
 
         // 6. Health at a glance
         const Padding(
-          padding: EdgeInsets.only(top: 12, bottom: 12),
+          padding: EdgeInsets.only(top: XSpace.s12, bottom: XSpace.s12),
           child: SectionHeader(title: 'Health at a glance'),
         ),
         HealthGrid(children: [
@@ -300,7 +295,7 @@ class _RedFlagsCard extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: XSpace.minTouch + 8),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: XSpace.s6),
                 child: Row(children: [
                   StatusIcon(status: f.status),
                   const SizedBox(width: 12),
@@ -330,11 +325,11 @@ class _TrustNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: XSpace.s4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.shieldCheck, size: 16, color: XColors.info),
+            padding: EdgeInsets.only(top: XSpace.s2),
+            child: Icon(LucideIcons.shieldCheck, size: XIcon.sm, color: XColors.info),
           ),
           const SizedBox(width: 10),
           Expanded(

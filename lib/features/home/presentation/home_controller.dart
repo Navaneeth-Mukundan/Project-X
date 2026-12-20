@@ -47,7 +47,7 @@ class HomeController extends ChangeNotifier {
       error = null;
     } catch (e) {
       if (_disposed) return;
-      if (data == null) error = e is AppException ? e : const AppException(AppError.unknown);
+      if (data == null) error = AppException.from(e);
     }
     notifyListeners();
   }

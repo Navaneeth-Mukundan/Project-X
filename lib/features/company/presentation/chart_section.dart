@@ -6,6 +6,7 @@ import '../../../core/theme/typography.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/models/chart.dart';
 import 'company_controller.dart';
+import '../../../core/theme/spacing.dart';
 
 /// Chart card: line, range pills, drag to scrub. Has its own loading / error
 /// handling so a chart failure never blanks the rest of the screen.
@@ -20,11 +21,11 @@ class ChartSection extends StatelessWidget {
     final data = c.data?.data;
 
     return XCard(
-      padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
+      padding: const EdgeInsets.fromLTRB(XSpace.s8, XSpace.s16, XSpace.s8, XSpace.s4),
       child: Column(children: [
         if (data != null && data.points.length >= 2) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            padding: const EdgeInsets.fromLTRB(XSpace.s8, 0, XSpace.s8, XSpace.s8),
             child: Align(
               alignment: Alignment.centerLeft,
               child: PriceChange(pct: data.changePct, style: XText.label),
@@ -44,7 +45,7 @@ class ChartSection extends StatelessWidget {
   Widget _placeholder(ChartController c) {
     if (c.isLoading) {
       return const Padding(
-        padding: EdgeInsets.all(8),
+        padding: EdgeInsets.all(XSpace.s8),
         child: Skeletonizer(
           effect: ShimmerEffect(baseColor: XColors.surface2, highlightColor: XColors.surface3),
           child: Bone(width: double.infinity, height: _h),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import '../../../core/network/api_error.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/spacing.dart';
@@ -63,11 +62,7 @@ class _HomeView extends StatelessWidget {
       );
     }
     if (c.error != null) {
-      final e = c.error;
-      return ErrorState(
-        message: e is AppException ? e.userMessage : 'Something went wrong. Please try again.',
-        onRetry: c.retry,
-      );
+      return ErrorState.fromError(c.error, onRetry: c.retry);
     }
     return IgnorePointer(
       child: XSkeleton(
@@ -103,7 +98,7 @@ class _HomeContent extends StatelessWidget {
     final watchEmpty = !skeleton && starred == 0;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 12, XSpace.screenPad, XSpace.s32),
+      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s12, XSpace.screenPad, XSpace.s32),
       children: [
         _Header(user: data.user, unread: unread),
         const SizedBox(height: XSpace.s16),
@@ -139,7 +134,7 @@ class _HomeContent extends StatelessWidget {
           XSkeleton(
             loading: watchLoading && !skeleton,
             child: XCard(
-              padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: XSpace.s4),
               child: Column(children: [
                 for (var i = 0; i < watch.length; i++) ...[
                   if (i > 0) const Divider(height: 1, color: XColors.border),
@@ -161,7 +156,7 @@ class _HomeContent extends StatelessWidget {
           const SectionHeader(title: 'Red flags in your watchlist'),
           const SizedBox(height: 8),
           XCard(
-            padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: XSpace.s6),
             child: Column(children: [
               for (final fl in flagged) _FlagRow(item: fl, enabled: !skeleton),
             ]),
@@ -253,14 +248,14 @@ class _MarketStrip extends StatelessWidget {
               SizedBox(
                 width: 156,
                 child: XCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: XSpace.s14, vertical: XSpace.s12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(indices[i].name, style: XText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 2),
-                      MetricText(indices[i].price, style: XText.number.copyWith(fontSize: 20)),
+                      MetricText(indices[i].price, style: XText.numberS),
                       const SizedBox(height: 2),
                       PriceChange(pct: indices[i].changePct.value),
                     ],
@@ -344,8 +339,7 @@ class _RecentCards extends StatelessWidget {
   }
 }
 
-/// Compact chip: symbol + small % change. Wraps; hugs its content (never
-/// stretches to full width) but keeps a 44 px touch height.
+/// Most-searched chip: symbol + small % change.
 class _SymbolChip extends StatelessWidget {
   const _SymbolChip({required this.symbol, required this.pct, required this.onTap});
   final String symbol;
@@ -353,31 +347,15 @@ class _SymbolChip extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: symbol,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: XColors.surface2,
-              borderRadius: BorderRadius.circular(XRadius.chip),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: XSpace.minTouch),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(symbol, style: XText.label.copyWith(color: XColors.text, fontWeight: FontWeight.w600)),
-                  if (pct != null) ...[
-                    const SizedBox(width: 8),
-                    PriceChange(pct: pct, style: XText.caption),
-                  ],
-                ]),
-              ),
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => XChip(
+        semanticLabel: symbol,
+        onTap: onTap,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(symbol, style: XText.label.copyWith(color: XColors.text, fontWeight: FontWeight.w600)),
+          if (pct != null) ...[
+            const SizedBox(width: XSpace.s8),
+            PriceChange(pct: pct, style: XText.caption),
+          ],
+        ]),
       );
 }

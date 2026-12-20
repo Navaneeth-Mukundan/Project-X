@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/spacing.dart';
-import '../../../core/theme/typography.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/stores/watchlist_store.dart';
 import '../../home/domain/home_placeholder.dart';
@@ -40,21 +39,16 @@ class _WatchlistView extends StatelessWidget {
       banner: stale != null ? StaleBanner(asOf: stale) : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 12, XSpace.screenPad, 0),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Watchlist', style: XText.h1),
-                if (c.symbols.isNotEmpty)
-                  Text('${c.symbols.length} ${c.symbols.length == 1 ? 'stock' : 'stocks'}', style: XText.label),
-              ]),
-            ),
-            XIconButton(
+          padding: screenHeaderPadding,
+          child: ScreenHeader(
+            title: 'Watchlist',
+            subtitle: c.symbols.isEmpty ? null : '${c.symbols.length} ${c.symbols.length == 1 ? 'stock' : 'stocks'}',
+            action: XIconButton(
               icon: LucideIcons.search,
               semanticLabel: 'Search stocks',
               onPressed: () => context.push(Routes.search),
             ),
-          ]),
+          ),
         ),
         Expanded(child: _body(context, c)),
       ]),
@@ -77,7 +71,7 @@ class _WatchlistView extends StatelessWidget {
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s16, XSpace.screenPad, 4),
+        padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s16, XSpace.screenPad, XSpace.s4),
         child: XSegmented<WatchSort>(
           options: const {
             WatchSort.mine: 'My order',
@@ -109,7 +103,7 @@ class _List extends StatelessWidget {
     final symbols = c.symbols;
     return ReorderableListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 8, XSpace.screenPad, XSpace.s32),
+      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s8, XSpace.screenPad, XSpace.s32),
       buildDefaultDragHandles: false,
       itemCount: symbols.length,
       onReorder: c.reorder,
@@ -119,7 +113,7 @@ class _List extends StatelessWidget {
         final s = symbols[i];
         return Padding(
           key: ValueKey(s),
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: XSpace.s8),
           child: _Swipe(
             symbol: s,
             child: _Row(symbol: s, index: i, c: c),
@@ -137,29 +131,15 @@ class _Swipe extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: XRadius.cardR,
-        child: Dismissible(
-          key: ValueKey('dismiss-$symbol'),
-          direction: DismissDirection.endToStart,
-          background: Container(
-            color: XColors.badBg,
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: XSpace.s20),
-            child: const Icon(LucideIcons.trash2, color: XColors.bad, semanticLabel: 'Remove'),
-          ),
-          onDismissed: (_) {
-            final c = context.read<WatchlistController>();
-            final at = c.remove(symbol);
-            HapticFeedback.selectionClick();
-            XSnack.show(
-              context,
-              'Removed $symbol',
-              onUndo: at == null ? null : () => c.undoRemove(symbol, at),
-            );
-          },
-          child: child,
-        ),
+  Widget build(BuildContext context) => XSwipeToDelete(
+        dismissKey: symbol,
+        onDismissed: () {
+          final c = context.read<WatchlistController>();
+          final at = c.remove(symbol);
+          HapticFeedback.selectionClick();
+          XSnack.show(context, 'Removed $symbol', onUndo: at == null ? null : () => c.undoRemove(symbol, at));
+        },
+        child: child,
       );
 }
 
@@ -179,7 +159,7 @@ class _Row extends StatelessWidget {
             child: const SizedBox(
               width: XSpace.minTouch,
               height: XSpace.minTouch,
-              child: Icon(LucideIcons.gripVertical, size: 20, color: XColors.textFaint, semanticLabel: 'Drag to reorder'),
+              child: Icon(LucideIcons.gripVertical, size: XIcon.md, color: XColors.textFaint, semanticLabel: 'Drag to reorder'),
             ),
           )
         : null;

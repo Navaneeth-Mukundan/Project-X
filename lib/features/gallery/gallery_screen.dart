@@ -113,7 +113,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 Container(
                   width: 56, height: 40,
                   decoration: BoxDecoration(
-                    color: c, borderRadius: BorderRadius.circular(8),
+                    color: c, borderRadius: XRadius.smallR,
                     border: Border.all(color: XColors.surface3),
                   ),
                 ),
@@ -185,7 +185,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
           _section('Chart'),
           XCard(
-            padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
+            padding: const EdgeInsets.fromLTRB(XSpace.s8, XSpace.s16, XSpace.s8, XSpace.s4),
             child: Column(children: [
               XLineChart(points: _points),
               RangePills(selected: _range, onChanged: (r) => setState(() => _range = r)),
@@ -213,7 +213,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ('Debt rising fast', Status.bad, 'Yes'),
             ])
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: XSpace.s6),
                 child: Row(children: [
                   StatusIcon(status: s), const SizedBox(width: 12),
                   Expanded(child: Text(t, style: XText.body.copyWith(color: XColors.text))),

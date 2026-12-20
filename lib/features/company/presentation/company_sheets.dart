@@ -30,7 +30,7 @@ void showHealthSheet(BuildContext context, HealthCard card) {
     title: card.title,
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Flexible(child: MetricText(m, style: XText.display.copyWith(fontSize: 36))),
+        Flexible(child: MetricText(m, style: XText.displayM)),
         const SizedBox(width: 12),
         StatusPill(status: card.status),
       ]),

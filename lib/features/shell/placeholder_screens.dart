@@ -19,7 +19,7 @@ class _Placeholder extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(XSpace.s32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 28, color: XColors.textMuted),
+              Icon(icon, size: XIcon.lg, color: XColors.textMuted),
               const SizedBox(height: XSpace.s12),
               Text(title, style: XText.h2),
               const SizedBox(height: 6),

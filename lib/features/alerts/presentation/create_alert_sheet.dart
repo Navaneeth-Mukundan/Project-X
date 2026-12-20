@@ -95,7 +95,7 @@ class _FormState extends State<_Form> {
           ),
           if (c.currentPrice != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: XSpace.s8),
               child: Row(children: [
                 const Text('Now ', style: XText.label),
                 MetricText(c.currentPrice!, style: XText.label.copyWith(color: XColors.text)),
@@ -109,7 +109,7 @@ class _FormState extends State<_Form> {
       ],
       if (!noteSeen) ...[
         const SizedBox(height: XSpace.s16),
-        const _DelayNote(),
+        const XNote(text: delayNote),
       ],
       const SizedBox(height: XSpace.s20),
       if (c.isFull || c.formError != null)
@@ -153,15 +153,9 @@ class _Picker extends StatelessWidget {
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final s in starred.take(8))
-            GestureDetector(
+            XChip(
               onTap: () => c.chooseSymbol(s),
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: XSpace.minTouch),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(color: XColors.surface2, borderRadius: BorderRadius.circular(XRadius.chip)),
-                child: Text(s, style: XText.label.copyWith(color: XColors.text, fontWeight: FontWeight.w600)),
-              ),
+              child: Text(s, style: XText.label.copyWith(color: XColors.text, fontWeight: FontWeight.w600)),
             ),
         ]),
       ],
@@ -202,7 +196,7 @@ class _Chosen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: XSpace.s16, vertical: XSpace.s12),
         decoration: BoxDecoration(color: XColors.surface2, borderRadius: XRadius.buttonR),
         child: Row(children: [
           Expanded(
@@ -211,15 +205,7 @@ class _Chosen extends StatelessWidget {
               if (c.name.isNotEmpty) Text(c.name, style: XText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
           ),
-          if (!c.fixedStock)
-            GestureDetector(
-              onTap: c.changeStock,
-              behavior: HitTestBehavior.opaque,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: XSpace.minTouch, minWidth: XSpace.minTouch),
-                child: Center(child: Text('Change', style: XText.label.copyWith(color: XColors.info))),
-              ),
-            ),
+          if (!c.fixedStock) XTextButton(label: 'Change', onTap: c.changeStock),
         ]),
       );
 }
@@ -248,7 +234,7 @@ class _TypeOption extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: XSpace.minTouch + 4),
             child: Row(children: [
               Icon(selected ? LucideIcons.circleCheck : LucideIcons.circle,
-                  size: 22, color: selected ? XColors.info : XColors.textFaint),
+                  size: XIcon.md, color: selected ? XColors.info : XColors.textFaint),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(_labels[type]!,
@@ -257,20 +243,5 @@ class _TypeOption extends StatelessWidget {
             ]),
           ),
         ),
-      );
-}
-
-class _DelayNote extends StatelessWidget {
-  const _DelayNote();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(XSpace.s12),
-        decoration: BoxDecoration(color: XColors.surface2, borderRadius: XRadius.buttonR),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(LucideIcons.clock, size: 18, color: XColors.info),
-          const SizedBox(width: 10),
-          Expanded(child: Text(delayNote, style: XText.label.copyWith(color: XColors.textSecondary))),
-        ]),
       );
 }

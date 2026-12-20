@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import '../../../core/network/api_error.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/spacing.dart';
@@ -67,7 +66,7 @@ class _SearchViewState extends State<_SearchView> {
           : null,
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 8, XSpace.screenPad, 8),
+          padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s8, XSpace.screenPad, XSpace.s8),
           child: Row(children: [
             XIconButton(
               icon: LucideIcons.arrowLeft,
@@ -113,11 +112,7 @@ class _SearchViewState extends State<_SearchView> {
       case SearchPhase.empty:
         return EmptyState(message: "No company found for '${c.query.trim()}'. Try the NSE symbol.");
       case SearchPhase.error:
-        final e = c.error;
-        return ErrorState(
-          message: e is AppException ? e.userMessage : 'Something went wrong. Please try again.',
-          onRetry: c.retry,
-        );
+        return ErrorState.fromError(c.error, onRetry: c.retry);
     }
   }
 }
@@ -135,7 +130,7 @@ class _Idle extends StatelessWidget {
       return const EmptyState(message: 'Type a company name or NSE symbol, like INFY.');
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 4, XSpace.screenPad, XSpace.s32),
+      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s4, XSpace.screenPad, XSpace.s32),
       children: [
         if (recent.searches.isNotEmpty) ...[
           SectionHeader(title: 'Recent searches', actionLabel: 'Clear all', onAction: recent.clearSearches),
@@ -143,7 +138,7 @@ class _Idle extends StatelessWidget {
             _TapRow(
               onTap: () => onPickQuery(q),
               child: Row(children: [
-                const Icon(LucideIcons.history, size: 18, color: XColors.textMuted),
+                const Icon(LucideIcons.history, size: XIcon.sm, color: XColors.textMuted),
                 const SizedBox(width: 12),
                 Expanded(child: Text(q, style: XText.body.copyWith(color: XColors.text))),
               ]),
@@ -200,7 +195,7 @@ class _Results extends StatelessWidget {
   Widget build(BuildContext context) {
     final watch = context.watch<WatchlistStore>();
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, 4, XSpace.screenPad, XSpace.s32),
+      padding: const EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s4, XSpace.screenPad, XSpace.s32),
       itemCount: results.length,
       separatorBuilder: (_, _) => const Divider(height: 1, color: XColors.border),
       itemBuilder: (_, i) {
@@ -209,7 +204,7 @@ class _Results extends StatelessWidget {
         return InkWell(
           onTap: () => onOpen(r.symbol),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: XSpace.s10),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
