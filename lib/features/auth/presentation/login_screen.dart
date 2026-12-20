@@ -79,8 +79,8 @@ class _LoginViewState extends State<_LoginView> {
         if (c.error != null) FormError(c.error!),
         XButton(label: 'Log in', loading: c.busy, onPressed: c.busy ? null : c.submit),
         const SizedBox(height: XSpace.s16),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('New here?', style: XText.body.copyWith(color: XColors.textMuted)),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('New here? ', style: XText.body.copyWith(color: XColors.textMuted)),
           XTextButton(label: 'Create account', onTap: () => context.push(Routes.signup)),
         ]),
       ],
