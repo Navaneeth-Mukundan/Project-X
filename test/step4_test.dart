@@ -7,7 +7,7 @@ import 'package:project_x/app.dart';
 import 'package:project_x/core/app_providers.dart';
 import 'package:project_x/core/cache/cache_store.dart';
 import 'package:project_x/core/cache/cached_fetcher.dart';
-import 'package:project_x/core/network/api_client.dart';
+import 'package:project_x/core/network/mock_api_client.dart';
 import 'package:project_x/features/company/data/company_repository.dart';
 import 'package:project_x/core/storage/prefs.dart';
 import 'package:project_x/core/widgets/widgets.dart';
