@@ -19,6 +19,19 @@ class MockApiClient implements ApiClient {
   static Duration _noLatency() => const Duration(milliseconds: 250);
   static bool _never() => false;
 
+  /// What the fake backend has been told, so tests (and the gallery) can look.
+  final devices = <String>[];
+  final feedback = <Map<String, dynamic>>[];
+  bool accountDeleted = false;
+  Map<String, dynamic> _prefs = {
+    'priceAlerts': true,
+    'redFlags': true,
+    'results': true,
+    'updates': true,
+    'quietFrom': null,
+    'quietTo': null,
+  };
+
   static final _company = RegExp(r'^/companies/([^/]+)$');
   static final _chart = RegExp(r'^/companies/([^/]+)/chart$');
 
@@ -62,7 +75,12 @@ class MockApiClient implements ApiClient {
 
   Future<Object?> _route(String method, String path, Map<String, String> query, Object? body) async {
     if (method == 'POST' && path == '/session') return _session(body);
+    if (path == '/me') return _me(method, body);
+    if (path == '/devices') return _devices(method, body);
+    if (method == 'POST' && path == '/feedback') return _feedback(body);
     if (method != 'GET') throw const AppException(AppError.notFound);
+
+    if (path == '/glossary') return _asset('glossary');
 
     if (path == '/home') return _asset('home');
     if (path == '/search') return _search(query['q'] ?? '');
@@ -93,6 +111,55 @@ class MockApiClient implements ApiClient {
       },
       'isNewUser': b['isNewUser'] == true,
     };
+  }
+
+  /// GET / PATCH / DELETE `/me`. Only the notification prefs are kept.
+  Object? _me(String method, Object? body) {
+    switch (method) {
+      case 'GET':
+        return {'id': 'u_mock', 'prefs': _prefs};
+      case 'PATCH':
+        final p = body is Map ? body['prefs'] : null;
+        if (p is Map) _prefs = {..._prefs, ...p.cast<String, dynamic>()};
+        return {'id': 'u_mock', 'prefs': _prefs};
+      case 'DELETE':
+        accountDeleted = true;
+        return null; // 204
+    }
+    throw const AppException(AppError.notFound);
+  }
+
+  /// POST / DELETE `/devices`: save or remove an FCM token.
+  Object? _devices(String method, Object? body) {
+    final token = body is Map ? body['token'] as String? : null;
+    if (token == null || token.isEmpty) {
+      throw const AppException(AppError.validation, 'Token is required', 422, 'VALIDATION', {'token': 'Required'});
+    }
+    if (method == 'POST') {
+      if (!devices.contains(token)) devices.add(token);
+      return null;
+    }
+    if (method == 'DELETE') {
+      devices.remove(token);
+      return null;
+    }
+    throw const AppException(AppError.notFound);
+  }
+
+  /// POST `/feedback`: a support message or a "wrong data" report.
+  Object? _feedback(Object? body) {
+    final b = body is Map ? body.cast<String, dynamic>() : const <String, dynamic>{};
+    final msg = (b['message'] as String?)?.trim() ?? '';
+    final kind = b['type'] as String?;
+    if (kind != 'support' && kind != 'wrongData') {
+      throw const AppException(AppError.badRequest, 'Unknown feedback type', 400, 'BAD_REQUEST');
+    }
+    if (kind == 'support' && msg.isEmpty) {
+      throw const AppException(
+          AppError.validation, 'Check the highlighted fields', 422, 'VALIDATION', {'message': 'Write a message'});
+    }
+    feedback.add(b);
+    return {'id': 'f_${feedback.length}'};
   }
 
   Future<Map<String, dynamic>> _asset(String name) async =>
