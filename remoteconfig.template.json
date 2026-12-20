@@ -1,0 +1,8 @@
+{
+  "parameters": {
+    "min_app_version": { "defaultValue": { "value": "0.0.0" }, "valueType": "STRING", "description": "Installed versions below this see the Update screen." },
+    "maintenance_mode": { "defaultValue": { "value": "false" }, "valueType": "BOOLEAN", "description": "true shows the Back in a few minutes screen." },
+    "maintenance_message": { "defaultValue": { "value": "" }, "valueType": "STRING", "description": "Optional line on the maintenance screen." },
+    "store_url": { "defaultValue": { "value": "" }, "valueType": "STRING", "description": "Where the Update button goes (Play Store link)." }
+  }
+}
