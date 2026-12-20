@@ -27,6 +27,27 @@ abstract final class XText {
     fontFamily: _grotesk, fontSize: 22, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)],
     height: 1.2, color: XColors.text, fontFeatures: _tabular,
   );
+  /// Big number inside a sheet (health detail).
+  static const displayM = TextStyle(
+    fontFamily: _grotesk, fontSize: 36, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)],
+    letterSpacing: -0.72, height: 1.1, color: XColors.text,
+    fontFeatures: _tabular,
+  );
+  /// Smaller number: market strip prices.
+  static const numberS = TextStyle(
+    fontFamily: _grotesk, fontSize: 20, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)],
+    height: 1.2, color: XColors.text, fontFeatures: _tabular,
+  );
+  /// Price on a stock row.
+  static const price = TextStyle(
+    fontFamily: _grotesk, fontSize: 17, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)],
+    height: 1.4, color: XColors.text, fontFeatures: _tabular,
+  );
+  /// Text inside buttons.
+  static const button = TextStyle(
+    fontFamily: _inter, fontSize: 16, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)],
+    height: 1.4, color: XColors.text,
+  );
   static const bodyL = TextStyle(
     fontFamily: _inter, fontSize: 17, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)],
     height: 1.4, color: XColors.text,
