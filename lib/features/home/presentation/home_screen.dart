@@ -1,5 +1,6 @@
 import '../../../core/realtime/socket_service.dart';
 import 'package:flutter/material.dart';
+import '../../../core/auth/session_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -197,7 +198,10 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final name = user.firstName.isEmpty ? '' : ', ${user.firstName}';
+    // The signed-in person's name wins over the sample name in mock /home.
+    final first = context.watch<SessionService>().firstName;
+    final shown = first.isEmpty ? user.firstName : first;
+    final name = shown.isEmpty ? '' : ', $shown';
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
