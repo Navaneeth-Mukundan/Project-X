@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Rule 3 (APP_PLAN.md section 13): everything visual lives in lib/core/theme/.
 /// Feature code may not contain hex colors, raw font sizes or font families,
-/// or EdgeInsets built from plain numbers. Use XColors, XText and XSpace.
+/// or EdgeInsets / SizedBox sizes built from plain numbers. Use XColors, XText,
+/// XSpace and XSize.
 void main() {
   group('scanner (so a passing scan means something)', () {
     test('finds hex colors, font sizes and font families', () {
@@ -19,6 +20,20 @@ void main() {
       expect(findViolations('EdgeInsets.only(top: 2.5)'), isNotEmpty);
     });
 
+    test('finds SizedBox with raw sizes, single- and multi-line', () {
+      expect(findViolations('SizedBox(height: 12)'), isNotEmpty);
+      expect(findViolations('const SizedBox(width: 8, child: Text("x"))'), isNotEmpty);
+      expect(findViolations('SizedBox(\n  width: 156,\n  child: X(),\n)'), isNotEmpty);
+      expect(findViolations('SizedBox(height: XSize.chartHeight + 12)'), isNotEmpty);
+    });
+
+    test('allows SizedBox tokens, infinity and nested numbers in the child', () {
+      expect(findViolations('SizedBox(height: XSpace.s12)'), isEmpty);
+      expect(findViolations('SizedBox(width: double.infinity, child: X())'), isEmpty);
+      expect(findViolations('SizedBox(width: XSize.rankColumn, child: Opacity(opacity: 0.5, child: X()))'), isEmpty);
+      expect(findViolations('SizedBox.shrink()'), isEmpty);
+    });
+
     test('allows tokens, zero and EdgeInsets.zero', () {
       expect(findViolations('EdgeInsets.all(XSpace.s16)'), isEmpty);
       expect(findViolations('EdgeInsets.fromLTRB(XSpace.screenPad, XSpace.s12, XSpace.screenPad, 0)'), isEmpty);
@@ -27,7 +42,7 @@ void main() {
     });
   });
 
-  test('lib/features has no hard-coded colors, font sizes or raw padding numbers', () {
+  test('lib/features has no hard-coded colors, font sizes, raw padding or SizedBox numbers', () {
     final problems = <String>[];
     final files = Directory('lib/features')
         .listSync(recursive: true)
@@ -62,10 +77,35 @@ List<String> findViolations(String source) {
     }
     final args = code.substring(m.end, i - 1);
     // Tokens are fine; whatever number is left over is a raw one (0 is allowed).
-    final rest = args.replaceAll(RegExp(r'X\w+\.\w+'), '');
-    if (RegExp(r'(?<![\w.])(?!0(?![\d.]))\d+(\.\d+)?').hasMatch(rest)) {
-      out.add('raw number in ${m.group(0)}$args)');
+    if (_hasRawNumber(args)) out.add('raw number in ${m.group(0)}$args)');
+  }
+
+  // SizedBox(height: 12) → XSpace token. Only the height/width values count,
+  // not numbers inside the child.
+  for (final m in RegExp(r'SizedBox\(').allMatches(code)) {
+    var depth = 1, i = m.end;
+    final parts = <String>[];
+    var start = i;
+    while (depth > 0 && i < code.length) {
+      final c = code[i++];
+      if (c == '(' || c == '[' || c == '{') depth++;
+      if (c == ')' || c == ']' || c == '}') depth--;
+      if ((c == ',' && depth == 1) || depth == 0) {
+        parts.add(code.substring(start, i - 1));
+        start = i;
+      }
+    }
+    for (final part in parts) {
+      final t = part.trim();
+      final v = RegExp(r'^(height|width)\s*:\s*([\s\S]*)$').firstMatch(t);
+      if (v != null && _hasRawNumber(v.group(2)!)) out.add('raw size in SizedBox($t)');
     }
   }
   return out;
+}
+
+/// A number left over once tokens (XSpace.s8, XSize.x…) are removed. 0 is allowed.
+bool _hasRawNumber(String args) {
+  final rest = args.replaceAll(RegExp(r'X\w+\.\w+'), '');
+  return RegExp(r'(?<![\w.])(?!0(?![\d.]))\d+(\.\d+)?').hasMatch(rest);
 }
