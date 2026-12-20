@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
+import '../../features/learn/presentation/glossary_sheet.dart';
 import '../theme/typography.dart';
 
 /// 28 top radius, drag handle. Used for all detail sheets.
@@ -59,7 +60,8 @@ abstract final class XSnack {
   }
 }
 
-/// ⓘ that opens a glossary term. Real glossary arrives in M11; [onTap] is the hook.
+/// ⓘ that opens a glossary term in a bottom sheet (M11). [term] is a term
+/// name, key or alias; [onTap] overrides the sheet.
 class InfoDot extends StatelessWidget {
   const InfoDot({super.key, required this.term, this.onTap});
   final String term;
@@ -70,9 +72,7 @@ class InfoDot extends StatelessWidget {
         button: true, label: 'What is $term?',
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onTap ??
-              () => XBottomSheet.show(context,
-                  title: term, child: const Text('Glossary coming in a later step.', style: XText.body)),
+          onTap: onTap ?? () => showGlossarySheet(context, term),
           child: const SizedBox(
             width: XSpace.minTouch, height: XSpace.minTouch,
             child: Icon(LucideIcons.info, size: 16, color: XColors.textFaint),

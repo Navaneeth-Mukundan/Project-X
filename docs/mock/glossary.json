@@ -1,0 +1,338 @@
+{
+  "_note": "SAMPLE glossary for GET /glossary. 30 terms. Numbers are made up. Copy explains, never advises.",
+  "terms": [
+    {
+      "key": "pe",
+      "term": "PE ratio",
+      "aliases": [
+        "PE",
+        "P/E",
+        "price to earnings"
+      ],
+      "meaning": "How many rupees you pay for each rupee the company earns in a year. A higher number means the market expects more growth, or the price has run ahead of profit.",
+      "example": "A company earns ₹50 per share in a year and its share costs ₹1,000. PE is 1,000 ÷ 50 = 20.",
+      "where": "Valuation card on a company screen, and the peer mark on its gauge."
+    },
+    {
+      "key": "ttm",
+      "term": "TTM",
+      "aliases": [
+        "trailing twelve months"
+      ],
+      "meaning": "Trailing twelve months: the last four quarters added up, so the number is always a full year and always recent.",
+      "example": "Four quarters of profit: ₹2,100 Cr + ₹2,250 Cr + ₹2,300 Cr + ₹2,400 Cr = ₹9,050 Cr TTM.",
+      "where": "The basis line under a metric, for example \"TTM, consolidated\"."
+    },
+    {
+      "key": "fy",
+      "term": "FY",
+      "aliases": [
+        "financial year",
+        "fiscal year"
+      ],
+      "meaning": "Financial year. In India it runs from 1 April to 31 March, so FY25 ends on 31 March 2025.",
+      "example": "FY25 covers April 2024 to March 2025. Its results come out around April and May 2025.",
+      "where": "The basis line on yearly numbers, such as profit history and dividends."
+    },
+    {
+      "key": "consolidated",
+      "term": "Consolidated vs standalone",
+      "aliases": [
+        "consolidated",
+        "standalone"
+      ],
+      "meaning": "Consolidated adds up the parent company and all the companies it owns. Standalone counts the parent company alone.",
+      "example": "A group earns ₹900 Cr: ₹600 Cr in the parent and ₹300 Cr in its subsidiaries. Standalone shows ₹600 Cr, consolidated shows ₹900 Cr.",
+      "where": "The basis line under a metric. Most numbers here are consolidated."
+    },
+    {
+      "key": "de",
+      "term": "Debt to equity",
+      "aliases": [
+        "D/E",
+        "debt",
+        "debt equity"
+      ],
+      "meaning": "How much the company has borrowed for each rupee the owners have put in. Lower means less borrowed money.",
+      "example": "Borrowings of ₹300 Cr against owners' money of ₹1,000 Cr gives 0.3. For each ₹1 of the owners' money, ₹0.30 is borrowed.",
+      "where": "Debt card on a company screen."
+    },
+    {
+      "key": "promoter",
+      "term": "Promoter",
+      "aliases": [
+        "promoters"
+      ],
+      "meaning": "The person, family or group that started the company and still has a say in running it.",
+      "example": "The founding family of a company holds 55% of its shares, so they are its promoters.",
+      "where": "Promoter holding and Promoter shares pledged in the red flags card."
+    },
+    {
+      "key": "promoter-holding",
+      "term": "Promoter holding",
+      "aliases": [
+        "promoter stake"
+      ],
+      "meaning": "The share of the company, in percent, that the promoters own. A falling holding means they sold some.",
+      "example": "Promoters owned 52.4% last quarter and 52.0% now. The holding fell 0.4 percentage points.",
+      "where": "Red flags card on a company screen."
+    },
+    {
+      "key": "pledging",
+      "term": "Pledging",
+      "aliases": [
+        "pledge",
+        "promoter shares pledged",
+        "pledged shares"
+      ],
+      "meaning": "When promoters put their shares up as security for a loan. If the share price falls a lot, the lender can take and trade those shares.",
+      "example": "Promoters hold 50% of a company and have pledged 20% of those shares. That is 10% of the company tied up against loans.",
+      "where": "Promoter shares pledged, in the red flags card."
+    },
+    {
+      "key": "dividend-yield",
+      "term": "Dividend yield",
+      "aliases": [
+        "yield"
+      ],
+      "meaning": "The yearly dividend as a percent of the share price. It shows the cash a company paid out against what one share costs.",
+      "example": "A company paid ₹30 per share in the last year and the share costs ₹1,500. Yield is 30 ÷ 1,500 = 2%.",
+      "where": "Dividends card on a company screen."
+    },
+    {
+      "key": "market-cap",
+      "term": "Market cap",
+      "aliases": [
+        "market capitalisation",
+        "market capitalization"
+      ],
+      "meaning": "The price of one share times the number of shares. It is what the market says the whole company is worth right now.",
+      "example": "A share costs ₹1,800 and there are 400 Cr shares. Market cap is ₹7,20,000 Cr.",
+      "where": "Next to the company name, as cap size: large, mid or small."
+    },
+    {
+      "key": "eps",
+      "term": "EPS",
+      "aliases": [
+        "earnings per share"
+      ],
+      "meaning": "Earnings per share: the year's profit divided by the number of shares. It is the profit that belongs to one share.",
+      "example": "Profit of ₹6,000 Cr over 400 Cr shares gives EPS of ₹15.",
+      "where": "Not on a screen yet. It sits behind the PE ratio."
+    },
+    {
+      "key": "roe",
+      "term": "ROE",
+      "aliases": [
+        "return on equity"
+      ],
+      "meaning": "Return on equity: how much profit a company makes for each rupee the owners have put in, in percent.",
+      "example": "Profit of ₹1,200 Cr on owners' money of ₹6,000 Cr gives an ROE of 20%.",
+      "where": "Not on a screen yet. You may meet it in company filings and reports."
+    },
+    {
+      "key": "revenue",
+      "term": "Revenue",
+      "aliases": [
+        "sales",
+        "turnover"
+      ],
+      "meaning": "All the money a company brings in from its products or services, before any costs are taken out.",
+      "example": "A software company bills customers ₹40,000 Cr in a year. Its revenue is ₹40,000 Cr.",
+      "where": "What they do card, in the revenue split bar."
+    },
+    {
+      "key": "net-profit",
+      "term": "Net profit",
+      "aliases": [
+        "profit",
+        "PAT",
+        "profit after tax"
+      ],
+      "meaning": "What is left of revenue after every cost, interest and tax has been paid.",
+      "example": "Revenue of ₹40,000 Cr, less costs, interest and tax of ₹32,000 Cr, leaves net profit of ₹8,000 Cr.",
+      "where": "Profit card on a company screen."
+    },
+    {
+      "key": "profit-margin",
+      "term": "Profit margin",
+      "aliases": [
+        "margin",
+        "net margin"
+      ],
+      "meaning": "Net profit as a percent of revenue. It shows how many paise of each rupee of sales turn into profit.",
+      "example": "Net profit of ₹8,000 Cr on revenue of ₹40,000 Cr is a margin of 20%. Each ₹100 of sales leaves ₹20.",
+      "where": "Not on a screen yet. It sits behind the Profit card."
+    },
+    {
+      "key": "book-value",
+      "term": "Book value",
+      "aliases": [
+        "BVPS",
+        "book value per share"
+      ],
+      "meaning": "What the company would have left per share if it sold everything it owns and paid back everything it owes.",
+      "example": "Assets of ₹12,000 Cr less debts of ₹4,000 Cr leaves ₹8,000 Cr. With 100 Cr shares, book value is ₹80 per share.",
+      "where": "Not on a screen yet. You may meet it in company filings and reports."
+    },
+    {
+      "key": "pb",
+      "term": "Price to book",
+      "aliases": [
+        "PB",
+        "P/B",
+        "price to book value"
+      ],
+      "meaning": "The share price divided by its book value per share. Above 1 means the market values the company at more than its books say.",
+      "example": "A share costs ₹400 and its book value is ₹80. Price to book is 400 ÷ 80 = 5.",
+      "where": "Not on a screen yet. You may meet it in company filings and reports."
+    },
+    {
+      "key": "cap-size",
+      "term": "Cap size",
+      "aliases": [
+        "large cap",
+        "mid cap",
+        "small cap",
+        "cap"
+      ],
+      "meaning": "A label for company size by market cap: large, mid or small. Large companies are the biggest listed ones; small ones are much smaller.",
+      "example": "A company worth ₹7,20,000 Cr is a large cap. One worth ₹5,000 Cr is a small cap.",
+      "where": "Under the company name on a company screen."
+    },
+    {
+      "key": "peer-average",
+      "term": "Peer average",
+      "aliases": [
+        "sector average",
+        "peers",
+        "peer mark"
+      ],
+      "meaning": "The typical number for other companies in the same sector. It gives a number something to be compared with.",
+      "example": "IT services companies have an average PE of 24. A company at PE 28 is above its peers.",
+      "where": "The small mark on the Valuation card's gauge."
+    },
+    {
+      "key": "nifty-50",
+      "term": "Nifty 50",
+      "aliases": [
+        "nifty"
+      ],
+      "meaning": "An index that follows 50 of the largest companies on the NSE. It moves up or down as those companies' prices move.",
+      "example": "The Nifty 50 stands at 24,350. If it was 24,200 yesterday, it is up 150 points, or 0.62%.",
+      "where": "Market strip at the top of Home."
+    },
+    {
+      "key": "sensex",
+      "term": "Sensex",
+      "aliases": [
+        "bse sensex"
+      ],
+      "meaning": "An index that follows 30 large companies on the BSE. It is the older of India's two main indices.",
+      "example": "The Sensex closed at 80,120 yesterday and 80,620 today, up 500 points, or 0.62%.",
+      "where": "Market strip at the top of Home."
+    },
+    {
+      "key": "bank-nifty",
+      "term": "Bank Nifty",
+      "aliases": [
+        "banknifty",
+        "nifty bank"
+      ],
+      "meaning": "An index that follows the biggest banks on the NSE. It shows how the banking sector is doing as a whole.",
+      "example": "Bank Nifty goes from 52,000 to 52,520. That is up 520 points, or 1%.",
+      "where": "Market strip at the top of Home."
+    },
+    {
+      "key": "quarterly-results",
+      "term": "Quarterly results",
+      "aliases": [
+        "results",
+        "quarter",
+        "Q3"
+      ],
+      "meaning": "The report a listed company files every three months with its sales, costs and profit for that quarter.",
+      "example": "Q3 FY26 covers October to December 2025, and the results come out in January or February 2026.",
+      "where": "Why it moved today card, and alerts of type Quarterly results."
+    },
+    {
+      "key": "auditor",
+      "term": "Auditor",
+      "aliases": [
+        "auditor change",
+        "auditors"
+      ],
+      "meaning": "The outside firm that checks a company's accounts every year. A change of auditor is something to read up on.",
+      "example": "A company switches from one audit firm to another in 2026, two years into a 5-year term. It shows up as Auditor changed recently.",
+      "where": "Red flags card on a company screen."
+    },
+    {
+      "key": "delayed-price",
+      "term": "Delayed price",
+      "aliases": [
+        "delayed",
+        "15 min delay",
+        "delay"
+      ],
+      "meaning": "Prices here arrive 15 minutes after the exchange shows them. That is how we get them for free, and it is why alerts can be up to 15 minutes late.",
+      "example": "The exchange shows ₹1,842.60 at 10:15 AM. You see that price at 10:30 AM.",
+      "where": "The Delayed 15 min tag under the price, and on the Alerts tab."
+    },
+    {
+      "key": "red-flag",
+      "term": "Red flag",
+      "aliases": [
+        "red flags",
+        "flag"
+      ],
+      "meaning": "A sign from a company's filings that is worth a closer look, such as heavy pledging or fast-rising debt. A flag is a prompt to read more, not a verdict.",
+      "example": "Debt rose from ₹500 Cr to ₹900 Cr in one year, so Debt rising fast shows as a flag.",
+      "where": "Red flags card on a company screen and on Home."
+    },
+    {
+      "key": "dividend",
+      "term": "Dividend",
+      "aliases": [
+        "dividends"
+      ],
+      "meaning": "A share of profit a company pays out to its shareholders, in cash, per share they hold.",
+      "example": "A company pays ₹30 per share and you hold 100 shares. You receive ₹3,000.",
+      "where": "Dividends card on a company screen."
+    },
+    {
+      "key": "interest-coverage",
+      "term": "Interest coverage",
+      "aliases": [
+        "coverage"
+      ],
+      "meaning": "How many times a company's operating profit covers the interest on its loans. Higher means the interest is easier to pay.",
+      "example": "Operating profit of ₹900 Cr and interest of ₹100 Cr gives coverage of 9 times.",
+      "where": "Not on a screen yet. It sits behind the Debt card."
+    },
+    {
+      "key": "crore",
+      "term": "Crore and lakh crore",
+      "aliases": [
+        "Cr",
+        "lakh crore",
+        "crore",
+        "lakh"
+      ],
+      "meaning": "Indian ways to write big numbers. 1 lakh is 1,00,000. 1 crore (Cr) is 1,00,00,000. 1 lakh crore is 1,00,000 crore.",
+      "example": "₹7,20,000 Cr and ₹7.2 Lakh Cr are the same amount. Pick which one you like in Profile, then Preferences.",
+      "where": "Profit, market cap and other big numbers."
+    },
+    {
+      "key": "52-week-range",
+      "term": "52-week range",
+      "aliases": [
+        "52 week high",
+        "52 week low",
+        "52w"
+      ],
+      "meaning": "The lowest and highest price the share has traded at over the last year.",
+      "example": "A share traded between ₹1,420 and ₹1,960 over the last 52 weeks and now sits at ₹1,842.",
+      "where": "Not on a screen yet. You may meet it on exchange websites."
+    }
+  ]
+}
